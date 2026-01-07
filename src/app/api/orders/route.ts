@@ -1,0 +1,114 @@
+import { NextResponse } from 'next/server';
+import dbConnect from '@/lib/db';
+import Order from '@/models/Order';
+import Product from '@/models/Product';
+import Inventory from '@/models/Inventory';
+import { getCurrentUser } from '@/lib/api-auth';
+import { z } from 'zod';
+
+const OrderItemSchema = z.object({
+  productId: z.string(),
+  quantity: z.number().min(1),
+});
+
+const OrderSchema = z.object({
+  items: z.array(OrderItemSchema).min(1),
+});
+
+export async function GET(req: Request) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  await dbConnect();
+
+  let orders;
+  if (user.role === 'ADMIN') {
+    orders = await Order.find({}).populate('items.product').sort({ createdAt: -1 });
+  } else {
+    orders = await Order.find({ user: user.id }).populate('items.product').sort({ createdAt: -1 });
+  }
+
+  return NextResponse.json(orders);
+}
+
+export async function POST(req: Request) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  try {
+    const body = await req.json();
+    const { items } = OrderSchema.parse(body);
+
+    await dbConnect();
+
+    let totalAmount = 0;
+    const orderItems = [];
+
+    // Validate items and check stock
+    for (const item of items) {
+      const product = await Product.findById(item.productId);
+      if (!product) {
+        return NextResponse.json({ error: `Product not found: ${item.productId}` }, { status: 404 });
+      }
+
+      // Check MOQ
+      if (item.quantity < product.moq) {
+        return NextResponse.json({ 
+          error: `Quantity for ${product.name} is below MOQ of ${product.moq}` 
+        }, { status: 400 });
+      }
+
+      // Check Inventory
+      const inventory = await Inventory.findOne({ product: product._id });
+      if (!inventory || inventory.quantity < item.quantity) {
+        return NextResponse.json({ 
+          error: `Insufficient stock for ${product.name}` 
+        }, { status: 400 });
+      }
+
+      // Determine price
+      const price = (user.role === 'WHOLESALE' && product.wholesalePrice) 
+        ? product.wholesalePrice 
+        : product.price;
+
+      totalAmount += price * item.quantity;
+      orderItems.push({
+        product: product._id,
+        quantity: item.quantity,
+        price,
+        name: product.name
+      });
+    }
+
+    // Create Order
+    const order = await Order.create({
+      user: user.id,
+      items: orderItems,
+      totalAmount,
+      status: 'PENDING' // Or CONFIRMED if payment not required
+    });
+
+    // Deduct Inventory
+    for (const item of orderItems) {
+      await Inventory.findOneAndUpdate(
+        { product: item.product },
+        { $inc: { quantity: -item.quantity } }
+      );
+    }
+
+    // Emit Socket Event
+    const io = (global as any).io;
+    if (io) {
+      io.emit('new-order', order);
+      // Also emit low stock alerts if needed
+    }
+
+    return NextResponse.json(order, { status: 201 });
+  } catch (error) {
+    console.error(error);
+    if (error instanceof z.ZodError) {
+      return NextResponse.json({ error: error.errors }, { status: 400 });
+    }
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}

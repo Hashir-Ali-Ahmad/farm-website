@@ -1,0 +1,40 @@
+import { NextResponse } from 'next/server';
+import dbConnect from '@/lib/db';
+import Inventory from '@/models/Inventory';
+import { isAdmin, unauthorizedResponse } from '@/lib/api-auth';
+import { z } from 'zod';
+
+const InventoryUpdateSchema = z.object({
+  productId: z.string(),
+  quantity: z.number().min(0),
+});
+
+export async function GET() {
+  if (!await isAdmin()) return unauthorizedResponse();
+  await dbConnect();
+  const inventory = await Inventory.find({}).populate('product');
+  return NextResponse.json(inventory);
+}
+
+export async function POST(req: Request) {
+  if (!await isAdmin()) return unauthorizedResponse();
+
+  try {
+    const body = await req.json();
+    const { productId, quantity } = InventoryUpdateSchema.parse(body);
+
+    await dbConnect();
+    const inventory = await Inventory.findOneAndUpdate(
+      { product: productId },
+      { quantity },
+      { upsert: true, new: true }
+    );
+
+    return NextResponse.json(inventory);
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json({ error: error.errors }, { status: 400 });
+    }
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}
