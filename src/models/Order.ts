@@ -11,7 +11,16 @@ const OrderSchema = new Schema({
   totalAmount: { type: Number, required: true },
   status: { 
     type: String, 
-    enum: ['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'], 
+    enum: [
+      'PENDING', 
+      'CONFIRMED', 
+      'PROCESSING', 
+      'ORDER_FILLED', 
+      'READY_FOR_PICKUP', 
+      'SHIPPED', 
+      'DELIVERED', 
+      'CANCELLED'
+    ], 
     default: 'PENDING' 
   },
 }, { timestamps: true });
