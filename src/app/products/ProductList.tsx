@@ -116,22 +116,49 @@ export default function ProductList({ products }: { products: Product[] }) {
                   </div>
 
                   <div className="flex gap-2">
-                    <input
-                      type="number"
-                      min={product.moq}
-                      value={quantities[product._id] || product.moq}
-                      onChange={(e) => handleQuantityChange(product._id, parseInt(e.target.value))}
-                      className="w-20 rounded-lg border-gray-200 bg-gray-50 text-center font-medium focus:border-primary focus:ring-primary sm:text-sm"
-                    />
+                    {/* Quantity Stepper */}
+                    <div className="flex items-center bg-gray-100 rounded-xl overflow-hidden border border-gray-200">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const currentQty = quantities[product._id] || product.moq;
+                          if (currentQty > product.moq) {
+                            handleQuantityChange(product._id, currentQty - 1);
+                          }
+                        }}
+                        className="px-3 py-2 text-gray-600 hover:bg-gray-200 hover:text-primary transition-colors font-bold text-lg disabled:opacity-40 disabled:cursor-not-allowed"
+                        disabled={(quantities[product._id] || product.moq) <= product.moq}
+                      >
+                        −
+                      </button>
+                      <input
+                        type="number"
+                        min={product.moq}
+                        value={quantities[product._id] || product.moq}
+                        onChange={(e) => handleQuantityChange(product._id, parseInt(e.target.value) || product.moq)}
+                        className="w-14 bg-transparent text-center font-bold text-sm border-0 focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const currentQty = quantities[product._id] || product.moq;
+                          handleQuantityChange(product._id, currentQty + 1);
+                        }}
+                        className="px-3 py-2 text-gray-600 hover:bg-gray-200 hover:text-primary transition-colors font-bold text-lg"
+                      >
+                        +
+                      </button>
+                    </div>
                     <button
                       onClick={() => handleAddToCart(product)}
                       disabled={!session}
                       className={clsx(
-                        "flex-1 flex items-center justify-center gap-2 rounded-lg py-2.5 px-4 text-sm font-bold shadow-sm transition-all",
+                        "flex-1 flex items-center justify-center gap-2 rounded-xl py-2.5 px-4 text-sm font-bold shadow-sm transition-all",
                         session 
                           ? "bg-primary text-white hover:bg-primary-dark hover:shadow-md active:scale-95" 
                           : "bg-gray-200 text-gray-400 cursor-not-allowed"
                       )}
+                      style={session ? { backgroundColor: '#2d4a22' } : {}}
                     >
                       <ShoppingCart size={18} />
                       {session ? 'Add' : 'Login'}
