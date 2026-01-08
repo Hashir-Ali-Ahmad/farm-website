@@ -182,7 +182,9 @@ export default function AdminDashboardClient() {
 
 function CustomSelect({ value, options, onChange, className }: { value: string, options: string[] | {label: string, value: string}[], onChange: (val: string) => void, className?: string }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({});
   const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -194,12 +196,26 @@ function CustomSelect({ value, options, onChange, className }: { value: string, 
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    if (isOpen && buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect();
+      setDropdownStyle({
+        position: 'fixed',
+        top: rect.bottom + 8,
+        left: rect.left,
+        width: rect.width,
+        zIndex: 9999,
+      });
+    }
+  }, [isOpen]);
+
   const normalizedOptions = options.map(opt => typeof opt === 'string' ? { label: opt.replace(/_/g, ' '), value: opt } : opt);
   const currentOption = normalizedOptions.find(o => o.value === value) || normalizedOptions[0];
 
   return (
-    <div className={clsx("relative z-50", className)} ref={containerRef}>
+    <div className={clsx("relative", className)} ref={containerRef}>
       <button 
+        ref={buttonRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center justify-between w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-tight shadow-sm hover:border-primary transition-all text-left"
@@ -209,7 +225,10 @@ function CustomSelect({ value, options, onChange, className }: { value: string, 
       </button>
       
       {isOpen && (
-        <div className="absolute right-0 left-0 mt-2 bg-white border border-gray-100 rounded-2xl shadow-2xl z-[9999] overflow-hidden py-2 animate-in fade-in slide-in-from-top-2 duration-200 max-h-60 overflow-y-auto">
+        <div 
+          style={dropdownStyle}
+          className="bg-white border border-gray-100 rounded-2xl shadow-2xl overflow-hidden py-2 animate-in fade-in slide-in-from-top-2 duration-200 max-h-60 overflow-y-auto"
+        >
           {normalizedOptions.map((opt) => (
             <button
               key={opt.value}
