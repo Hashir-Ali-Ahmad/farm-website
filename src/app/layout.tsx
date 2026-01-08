@@ -1,22 +1,25 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/Providers";
 import Navbar from "@/components/Navbar";
+import PageLoader from "@/components/PageLoader";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "FarmWhole - Wholesale Farm Management",
-  description: "Fresh farm products direct to wholesale and retail.",
+  title: "FarmWhole - Premium Farm-to-Table Products",
+  description: "Experience the finest ethically raised poultry, goat, and cow products. Fresh farm products sourced directly from sustainable local farms to your doorstep.",
+  keywords: ["farm products", "organic meat", "wholesale", "poultry", "sustainable farming"],
+  openGraph: {
+    title: "FarmWhole - Premium Farm-to-Table Products",
+    description: "Fresh farm products sourced directly from sustainable local farms.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -25,13 +28,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    <html lang="en" className="scroll-smooth">
+      <body className={`${inter.variable} font-sans antialiased`}>
         <Providers>
+          <PageLoader />
           <Navbar />
-          <main className="min-h-screen bg-gray-50">
+          <main className="min-h-screen">
             {children}
           </main>
         </Providers>
