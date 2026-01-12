@@ -1,6 +1,7 @@
 'use client';
 
-import { Menu } from 'lucide-react';
+import { Menu, LogOut } from 'lucide-react';
+import { signOut } from 'next-auth/react';
 
 interface HeaderProps {
   activeTab: string;
@@ -18,9 +19,17 @@ export default function Header({ activeTab, onMenuClick }: HeaderProps) {
           {activeTab.replace('-', ' ')}
         </h1>
       </div>
-      <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-green-50 text-green-700 rounded-full border border-green-100">
-         <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse"></span>
-         <span className="text-[10px] font-black uppercase tracking-wider">Live System</span>
+      <div className="flex items-center gap-4">
+        <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-green-50 text-green-700 rounded-full border border-green-100">
+           <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse"></span>
+           <span className="text-[10px] font-black uppercase tracking-wider">Live System</span>
+        </div>
+        <button
+          onClick={() => signOut({ callbackUrl: '/' })}
+          className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors"
+        >
+          <LogOut size={20} />
+        </button>
       </div>
     </header>
   );
