@@ -34,6 +34,7 @@ export default function Navbar() {
     { href: '/', label: 'Home' },
     { href: '/products', label: 'Shop' },
     { href: '/about', label: 'About' },
+    { href: '/contact', label: 'Contact' },
   ];
 
   const isActiveLink = (href: string) => {

@@ -8,6 +8,7 @@ import Header from './Header';
 import OrdersTab from './OrdersTab';
 import InventoryTab from './InventoryTab';
 import ProductsTab from './ProductsTab';
+import MessagesTab from './MessagesTab';
 
 let socket: Socket;
 
@@ -15,6 +16,7 @@ export default function AdminDashboardClient() {
   const [orders, setOrders] = useState<any[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [inventory, setInventory] = useState<Record<string, number>>({});
+  const [messages, setMessages] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState('orders');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -28,10 +30,11 @@ export default function AdminDashboardClient() {
   }, []);
 
   const fetchData = async () => {
-    const [ordersRes, productsRes, invRes] = await Promise.all([
+    const [ordersRes, productsRes, invRes, msgsRes] = await Promise.all([
       fetch('/api/orders'),
       fetch('/api/products'),
-      fetch('/api/inventory')
+      fetch('/api/inventory'),
+      fetch('/api/inquiries')
     ]);
     if (ordersRes.ok) setOrders(await ordersRes.json());
     if (productsRes.ok) setProducts(await productsRes.json());
@@ -44,6 +47,7 @@ export default function AdminDashboardClient() {
       });
       setInventory(invMap);
     }
+    if (msgsRes.ok) setMessages(await msgsRes.json());
   };
 
   useEffect(() => { fetchData(); }, []);
@@ -125,6 +129,9 @@ export default function AdminDashboardClient() {
                 onRefresh={fetchData} 
                 onDelete={handleDeleteProduct} 
               />
+            )}
+            {activeTab === 'messages' && (
+              <MessagesTab messages={messages} />
             )}
           </div>
         </main>
