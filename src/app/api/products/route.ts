@@ -31,6 +31,11 @@ export async function POST(req: Request) {
     await dbConnect();
     const product = await Product.create(validatedData);
 
+    const io = (global as any).io;
+    if (io) {
+      io.emit('product-update', product);
+    }
+
     return NextResponse.json(product, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) {

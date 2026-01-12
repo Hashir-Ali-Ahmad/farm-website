@@ -146,6 +146,7 @@ export default function ContactForm() {
             <textarea
               id="message"
               rows={4}
+              maxLength={maxChars}
               {...register('message', { 
                 required: 'Message is required', 
                 minLength: { value: 10, message: 'Message must be at least 10 characters' },

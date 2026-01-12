@@ -41,6 +41,11 @@ export async function PUT(
     const product = await Product.findByIdAndUpdate(id, validatedData, { new: true });
     if (!product) return NextResponse.json({ error: 'Product not found' }, { status: 404 });
 
+    const io = (global as any).io;
+    if (io) {
+      io.emit('product-update', product);
+    }
+
     return NextResponse.json(product);
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -60,6 +65,11 @@ export async function DELETE(
   await dbConnect();
   const product = await Product.findByIdAndDelete(id);
   if (!product) return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+
+  const io = (global as any).io;
+  if (io) {
+    io.emit('product-delete', id);
+  }
 
   return NextResponse.json({ message: 'Product deleted' });
 }

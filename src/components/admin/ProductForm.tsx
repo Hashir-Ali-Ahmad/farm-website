@@ -42,6 +42,7 @@ export default function ProductForm({ product, onClose, onSuccess }: ProductForm
 
   const units = [
     { label: 'Kilogram (kg)', value: 'kg' },
+    { label: 'Litre (L)', value: 'litre' },
     { label: 'Dozen', value: 'dozen' },
     { label: 'Piece', value: 'piece' },
     { label: 'Head', value: 'head' },

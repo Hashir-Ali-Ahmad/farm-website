@@ -26,12 +26,17 @@ export async function POST(req: Request) {
 
     const { name, email, phone, message } = validationResult.data;
 
-    await Inquiry.create({
+    const inquiry = await Inquiry.create({
       name,
       email,
       phone,
       message,
     });
+
+    const io = (global as any).io;
+    if (io) {
+      io.emit('new-message', inquiry);
+    }
 
     return NextResponse.json(
       { message: 'Message sent successfully' },

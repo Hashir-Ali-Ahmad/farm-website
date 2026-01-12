@@ -36,6 +36,10 @@ export async function DELETE(
     await dbConnect();
     const order = await Order.findByIdAndDelete(id);
     if (!order) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+    
+    const io = (global as any).io;
+    if (io) io.emit('order-delete', id);
+
     return NextResponse.json({ message: 'Order deleted' });
   } catch (error) {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

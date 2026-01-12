@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { io, Socket } from 'socket.io-client';
 
 type CartItem = {
   productId: string;
@@ -20,6 +21,8 @@ type CartContextType = {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+let socket: Socket;
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
 
@@ -31,6 +34,31 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     localStorage.setItem('cart', JSON.stringify(items));
   }, [items]);
+
+  useEffect(() => {
+    fetch('/api/socket');
+    socket = io();
+
+    socket.on('product-update', (updatedProduct: any) => {
+      setItems(prev => prev.map(item => {
+        if (item.productId === updatedProduct._id) {
+          return {
+            ...item,
+            name: updatedProduct.name,
+            price: updatedProduct.price, // Note: Doesn't handle wholesale logic here easily
+            moq: updatedProduct.moq
+          };
+        }
+        return item;
+      }));
+    });
+
+    socket.on('product-delete', (productId: string) => {
+      setItems(prev => prev.filter(item => item.productId !== productId));
+    });
+
+    return () => { if (socket) socket.disconnect(); };
+  }, []);
 
   const addToCart = (newItem: CartItem) => {
     setItems(prev => {

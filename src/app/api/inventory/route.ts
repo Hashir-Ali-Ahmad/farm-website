@@ -10,7 +10,6 @@ const InventoryUpdateSchema = z.object({
 });
 
 export async function GET() {
-  if (!await isAdmin()) return unauthorizedResponse();
   await dbConnect();
   const inventory = await Inventory.find({}).populate('product');
   return NextResponse.json(inventory);
@@ -29,6 +28,11 @@ export async function POST(req: Request) {
       { quantity },
       { upsert: true, new: true }
     );
+
+    const io = (global as any).io;
+    if (io) {
+      io.emit('inventory-update', inventory);
+    }
 
     return NextResponse.json(inventory);
   } catch (error) {

@@ -23,9 +23,47 @@ export default function AdminDashboardClient() {
   useEffect(() => {
     fetch('/api/socket');
     socket = io();
+    
+    // Orders
     socket.on('new-order', (order) => {
       setOrders(prev => [order, ...prev]);
     });
+    socket.on('order-status-updated', (updatedOrder) => {
+      setOrders(prev => prev.map(o => o._id === updatedOrder._id ? updatedOrder : o));
+    });
+    socket.on('order-delete', (orderId) => {
+      setOrders(prev => prev.filter(o => o._id !== orderId));
+    });
+
+    // Messages
+    socket.on('new-message', (message) => {
+      setMessages(prev => [message, ...prev]);
+    });
+
+    // Inventory
+    socket.on('inventory-update', (updatedInventory) => {
+      const pId = typeof updatedInventory.product === 'string' 
+        ? updatedInventory.product 
+        : updatedInventory.product._id;
+      setInventory(prev => ({ ...prev, [pId]: updatedInventory.quantity }));
+    });
+
+    // Products
+    socket.on('product-update', (product) => {
+      setProducts(prev => {
+        const index = prev.findIndex(p => p._id === product._id);
+        if (index > -1) {
+          const newProducts = [...prev];
+          newProducts[index] = product;
+          return newProducts;
+        }
+        return [product, ...prev];
+      });
+    });
+    socket.on('product-delete', (productId) => {
+      setProducts(prev => prev.filter(p => p._id !== productId));
+    });
+
     return () => { if (socket) socket.disconnect(); };
   }, []);
 
