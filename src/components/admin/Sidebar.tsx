@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { X, LayoutDashboard, ShoppingBag, BarChart3, Package, MessageSquare } from 'lucide-react';
+import { X, LayoutDashboard, ShoppingBag, BarChart3, Package, MessageSquare, Users } from 'lucide-react';
 import clsx from 'clsx';
 
 interface SidebarProps {
@@ -47,6 +47,7 @@ export default function Sidebar({ isOpen, onClose, activeTab, onTabChange }: Sid
           <TabButton id="inventory" label="Inventory" icon={BarChart3} />
           <TabButton id="products" label="Products" icon={Package} />
           <TabButton id="messages" label="Messages" icon={MessageSquare} />
+          <TabButton id="users" label="Users" icon={Users} />
           <Link href="/" className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-gray-500 hover:text-primary rounded-xl transition-all">
              <LayoutDashboard size={20} />
              Public Site

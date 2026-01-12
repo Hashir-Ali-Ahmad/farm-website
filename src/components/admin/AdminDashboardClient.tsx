@@ -9,6 +9,7 @@ import OrdersTab from './OrdersTab';
 import InventoryTab from './InventoryTab';
 import ProductsTab from './ProductsTab';
 import MessagesTab from './MessagesTab';
+import UsersTab from './UsersTab';
 
 let socket: Socket;
 
@@ -17,6 +18,7 @@ export default function AdminDashboardClient() {
   const [products, setProducts] = useState<Product[]>([]);
   const [inventory, setInventory] = useState<Record<string, number>>({});
   const [messages, setMessages] = useState<any[]>([]);
+  const [users, setUsers] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState('orders');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -68,11 +70,12 @@ export default function AdminDashboardClient() {
   }, []);
 
   const fetchData = async () => {
-    const [ordersRes, productsRes, invRes, msgsRes] = await Promise.all([
+    const [ordersRes, productsRes, invRes, msgsRes, usersRes] = await Promise.all([
       fetch('/api/orders'),
       fetch('/api/products'),
       fetch('/api/inventory'),
-      fetch('/api/inquiries')
+      fetch('/api/inquiries'),
+      fetch('/api/users')
     ]);
     if (ordersRes.ok) setOrders(await ordersRes.json());
     if (productsRes.ok) setProducts(await productsRes.json());
@@ -86,6 +89,7 @@ export default function AdminDashboardClient() {
       setInventory(invMap);
     }
     if (msgsRes.ok) setMessages(await msgsRes.json());
+    if (usersRes.ok) setUsers(await usersRes.json());
   };
 
   useEffect(() => { fetchData(); }, []);
@@ -170,6 +174,9 @@ export default function AdminDashboardClient() {
             )}
             {activeTab === 'messages' && (
               <MessagesTab messages={messages} />
+            )}
+            {activeTab === 'users' && (
+              <UsersTab users={users} onRefresh={fetchData} />
             )}
           </div>
         </main>
