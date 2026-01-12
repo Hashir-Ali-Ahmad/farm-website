@@ -1,0 +1,138 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { io, Socket } from 'socket.io-client';
+import { Product } from '@/types';
+import Sidebar from './Sidebar';
+import Header from './Header';
+import OrdersTab from './OrdersTab';
+import InventoryTab from './InventoryTab';
+import ProductsTab from './ProductsTab';
+
+let socket: Socket;
+
+export default function AdminDashboardClient() {
+  const [orders, setOrders] = useState<any[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [inventory, setInventory] = useState<Record<string, number>>({});
+  const [activeTab, setActiveTab] = useState('orders');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/socket');
+    socket = io();
+    socket.on('new-order', (order) => {
+      setOrders(prev => [order, ...prev]);
+    });
+    return () => { if (socket) socket.disconnect(); };
+  }, []);
+
+  const fetchData = async () => {
+    const [ordersRes, productsRes, invRes] = await Promise.all([
+      fetch('/api/orders'),
+      fetch('/api/products'),
+      fetch('/api/inventory')
+    ]);
+    if (ordersRes.ok) setOrders(await ordersRes.json());
+    if (productsRes.ok) setProducts(await productsRes.json());
+    if (invRes.ok) {
+      const invData = await invRes.json();
+      const invMap: Record<string, number> = {};
+      invData.forEach((item: any) => {
+        const pId = typeof item.product === 'string' ? item.product : item.product?._id;
+        if (pId) invMap[pId] = item.quantity;
+      });
+      setInventory(invMap);
+    }
+  };
+
+  useEffect(() => { fetchData(); }, []);
+
+  const handleUpdateOrderStatus = async (orderId: string, newStatus: string) => {
+    const res = await fetch(`/api/orders/${orderId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: newStatus })
+    });
+    if (res.ok) {
+      setOrders(prev => prev.map(o => o._id === orderId ? { ...o, status: newStatus } : o));
+    }
+  };
+
+  const handleDeleteOrder = async (orderId: string) => {
+    if (!confirm('Permanently delete this order?')) return;
+    const res = await fetch(`/api/orders/${orderId}`, { method: 'DELETE' });
+    if (res.ok) {
+      setOrders(prev => prev.filter(o => o._id !== orderId));
+    }
+  };
+
+  const handleUpdateStock = async (productId: string, newQuantity: number) => {
+    if (newQuantity < 0) return;
+    const res = await fetch('/api/inventory', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ productId, quantity: newQuantity })
+    });
+    if (res.ok) {
+      setInventory(prev => ({ ...prev, [productId]: newQuantity }));
+    }
+  };
+
+  const handleDeleteProduct = async (productId: string) => {
+    if (!confirm('Delete product and stock data?')) return;
+    const res = await fetch(`/api/products/${productId}`, { method: 'DELETE' });
+    if (res.ok) {
+      setProducts(prev => prev.filter(p => p._id !== productId));
+      fetchData();
+    }
+  };
+
+  return (
+    <div className="flex h-screen bg-gray-50 overflow-hidden font-sans">
+      <Sidebar 
+        isOpen={isSidebarOpen} 
+        onClose={() => setIsSidebarOpen(false)} 
+        activeTab={activeTab} 
+        onTabChange={setActiveTab} 
+      />
+
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+        <Header 
+          activeTab={activeTab} 
+          onMenuClick={() => setIsSidebarOpen(true)} 
+        />
+
+        <main className="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth">
+          <div className="max-w-7xl mx-auto space-y-8">
+            {activeTab === 'orders' && (
+              <OrdersTab 
+                orders={orders} 
+                onUpdateStatus={handleUpdateOrderStatus} 
+                onDelete={handleDeleteOrder} 
+              />
+            )}
+            {activeTab === 'inventory' && (
+              <InventoryTab 
+                products={products} 
+                inventory={inventory} 
+                onUpdateStock={handleUpdateStock} 
+              />
+            )}
+            {activeTab === 'products' && (
+              <ProductsTab 
+                products={products} 
+                onRefresh={fetchData} 
+                onDelete={handleDeleteProduct} 
+              />
+            )}
+          </div>
+        </main>
+
+        {isSidebarOpen && (
+          <div className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-40 md:hidden" onClick={() => setIsSidebarOpen(false)}></div>
+        )}
+      </div>
+    </div>
+  );
+}

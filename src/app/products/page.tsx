@@ -1,4 +1,4 @@
-import ProductList from './ProductList';
+import ProductList from '@/components/products/ProductList';
 import { headers } from 'next/headers';
 
 async function getProducts() {
