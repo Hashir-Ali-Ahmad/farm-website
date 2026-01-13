@@ -1,0 +1,187 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { formatCurrency } from '@/lib/format';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { DollarSign, Clock, TrendingUp, CreditCard, ArrowUpRight, ArrowDownRight, RefreshCw, CheckCircle } from 'lucide-react';
+
+interface FinanceTabProps {
+  isLoading?: boolean; // Optional prop if parent manages loading, but this tab fetches its own specific data usually
+}
+
+export default function FinanceTab() {
+  const [stats, setStats] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  const fetchStats = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/finance');
+      if (res.ok) {
+        setStats(await res.json());
+      }
+    } catch (error) {
+      console.error('Failed to fetch finance stats');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchStats();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <Skeleton className="h-32 rounded-[32px]" />
+            <Skeleton className="h-32 rounded-[32px]" />
+            <Skeleton className="h-32 rounded-[32px]" />
+         </div>
+         <Skeleton className="h-64 rounded-[32px]" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="flex justify-between items-center">
+        <div>
+           <h2 className="text-2xl font-black text-gray-900 tracking-tight">Financial Overview</h2>
+           <p className="text-sm font-bold text-gray-400">Track your business cash flow</p>
+        </div>
+        <button onClick={fetchStats} className="p-3 bg-white border border-gray-100 rounded-xl hover:shadow-lg transition-all text-gray-400 hover:text-primary">
+          <RefreshCw size={20} />
+        </button>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-green-600 text-white p-8 rounded-[32px] shadow-xl shadow-green-200 relative overflow-hidden group">
+          <div className="relative z-10">
+            <p className="text-green-100 font-bold text-xs uppercase tracking-widest mb-2">Total Revenue</p>
+            <h3 className="text-4xl font-black">{formatCurrency(stats?.totalIncome || 0)}</h3>
+          </div>
+          <DollarSign size={120} className="absolute -right-6 -bottom-6 text-green-500/30 group-hover:scale-110 transition-transform duration-500" />
+        </div>
+
+        <div className="bg-white p-8 rounded-[32px] shadow-sm border border-gray-100 relative overflow-hidden group">
+          <div className="relative z-10">
+            <p className="text-gray-400 font-bold text-xs uppercase tracking-widest mb-2">Pending Payments</p>
+            <h3 className="text-4xl font-black text-orange-500">{formatCurrency(stats?.pendingIncome || 0)}</h3>
+          </div>
+          <Clock size={120} className="absolute -right-6 -bottom-6 text-orange-50 group-hover:scale-110 transition-transform duration-500" />
+        </div>
+
+        <div className="bg-gray-900 text-white p-8 rounded-[32px] shadow-xl relative overflow-hidden group">
+           <div className="relative z-10">
+             <p className="text-gray-500 font-bold text-xs uppercase tracking-widest mb-2">Net Cash Flow</p>
+             <h3 className="text-4xl font-black">{formatCurrency(stats?.totalIncome || 0)}</h3>
+           </div>
+           <TrendingUp size={120} className="absolute -right-6 -bottom-6 text-gray-800 group-hover:scale-110 transition-transform duration-500" />
+        </div>
+      </div>
+
+      {/* Monthly Stats (Simple Bar Chart Visualization using CSS) */}
+      <div className="bg-white p-8 rounded-[32px] shadow-sm border border-gray-100">
+        <h3 className="font-black text-gray-900 mb-6">Monthly Revenue Trend</h3>
+        <div className="flex items-end gap-4 h-48 mt-4">
+          {(!stats?.monthlyStats || stats.monthlyStats.length === 0) ? (
+             // Empty State: Show last 6 months with 0 height
+             Array.from({ length: 6 }).map((_, i) => {
+               const date = new Date();
+               date.setMonth(date.getMonth() - (5 - i));
+               const monthName = date.toLocaleString('default', { month: 'short' });
+               return (
+                 <div key={i} className="flex-1 flex flex-col items-center gap-2 group cursor-default opacity-50">
+                   <div className="w-full bg-gray-50 rounded-t-xl relative overflow-hidden h-full flex items-end">
+                      <div className="w-full bg-gray-200 h-[2px] rounded-t-xl"></div>
+                   </div>
+                   <span className="text-[10px] font-black text-gray-300 uppercase">{monthName}</span>
+                 </div>
+               )
+             })
+          ) : (
+            stats.monthlyStats.map((stat: any, index: number) => {
+               // Simple normalization for height
+               const max = Math.max(...stats.monthlyStats.map((s:any) => s.total)) || 1;
+               const height = (stat.total / max) * 100;
+               const monthName = new Date(stat._id.year, stat._id.month - 1).toLocaleString('default', { month: 'short' });
+               
+               return (
+                 <div key={index} className="flex-1 flex flex-col items-center gap-2 group cursor-default">
+                   <div className="w-full bg-green-50 rounded-t-xl relative overflow-hidden h-full flex items-end">
+                      <div 
+                        style={{ height: `${height}%` }} 
+                        className="w-full bg-green-500 group-hover:bg-green-600 transition-all duration-500 rounded-t-xl relative"
+                      >
+                         <div className="opacity-0 group-hover:opacity-100 absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] font-bold px-2 py-1 rounded-lg whitespace-nowrap transition-opacity z-10 shadow-xl">
+                           {formatCurrency(stat.total)}
+                         </div>
+                      </div>
+                   </div>
+                   <span className="text-[10px] font-black text-gray-400 uppercase">{monthName}</span>
+                 </div>
+               )
+            })
+          )}
+        </div>
+      </div>
+
+      {/* Recent Transactions */}
+      <div className="bg-white rounded-[32px] shadow-sm border border-gray-100 overflow-hidden">
+        <div className="p-8 border-b border-gray-50">
+          <h3 className="font-black text-gray-900">Recent Transactions</h3>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left">
+            <thead className="bg-gray-50/50 text-gray-400 font-black text-[10px] uppercase tracking-widest border-b">
+              <tr>
+                <th className="px-8 py-5">Date</th>
+                <th className="px-8 py-5">Reference</th>
+                <th className="px-8 py-5">Amount</th>
+                <th className="px-8 py-5">Method</th>
+                <th className="px-8 py-5">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-50">
+              {stats?.recentTransactions?.map((tx: any) => (
+                <tr key={tx._id} className="hover:bg-gray-50/50 transition-colors">
+                  <td className="px-8 py-5 text-sm font-bold text-gray-500">
+                    {new Date(tx.date).toLocaleDateString()}
+                  </td>
+                  <td className="px-8 py-5">
+                    <div className="flex flex-col">
+                      <span className="font-bold text-gray-900 text-sm">{tx.reference || 'N/A'}</span>
+                      <span className="text-xs text-gray-400 font-mono">Ord: #{tx.orderId?._id?.slice(-6) || 'Unknown'}</span>
+                    </div>
+                  </td>
+                  <td className="px-8 py-5">
+                    <span className="font-black text-green-600">{formatCurrency(tx.amount)}</span>
+                  </td>
+                  <td className="px-8 py-5">
+                    <span className="text-[10px] font-black bg-gray-100 text-gray-600 px-3 py-1 rounded-full uppercase tracking-wider">
+                      {tx.paymentMethod}
+                    </span>
+                  </td>
+                  <td className="px-8 py-5">
+                    <span className="flex items-center gap-1 text-[10px] font-black text-green-600 uppercase tracking-wider">
+                      <CheckCircle size={12} /> Completed
+                    </span>
+                  </td>
+                </tr>
+              ))}
+              {(!stats?.recentTransactions || stats.recentTransactions.length === 0) && (
+                 <tr>
+                   <td colSpan={5} className="px-8 py-12 text-center text-gray-400 font-bold">No transactions recorded yet</td>
+                 </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}

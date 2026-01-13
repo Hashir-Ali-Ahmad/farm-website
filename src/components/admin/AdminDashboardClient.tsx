@@ -10,6 +10,7 @@ import InventoryTab from './InventoryTab';
 import ProductsTab from './ProductsTab';
 import MessagesTab from './MessagesTab';
 import UsersTab from './UsersTab';
+import FinanceTab from './FinanceTab';
 
 let socket: Socket;
 
@@ -33,6 +34,10 @@ export default function AdminDashboardClient() {
     });
     socket.on('order-status-updated', (updatedOrder) => {
       setOrders(prev => prev.map(o => o._id === updatedOrder._id ? updatedOrder : o));
+    });
+    // Handle general order updates (e.g. payment status)
+    socket.on('order-update', (updatedOrder) => {
+      setOrders(prev => prev.map(o => o._id === updatedOrder._id ? { ...o, ...updatedOrder } : o));
     });
     socket.on('order-delete', (orderId) => {
       setOrders(prev => prev.filter(o => o._id !== orderId));
@@ -168,7 +173,7 @@ export default function AdminDashboardClient() {
           onMenuClick={() => setIsSidebarOpen(true)} 
         />
 
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth">
+        <main className="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth [scrollbar-gutter:stable]">
           <div className="max-w-7xl mx-auto space-y-8">
             {activeTab === 'orders' && (
               <OrdersTab 
@@ -176,6 +181,7 @@ export default function AdminDashboardClient() {
                 isLoading={isLoading}
                 onUpdateStatus={handleUpdateOrderStatus} 
                 onDelete={handleDeleteOrder} 
+                onRefresh={fetchData}
               />
             )}
             {activeTab === 'inventory' && (
@@ -184,6 +190,9 @@ export default function AdminDashboardClient() {
                 inventory={inventory} 
                 onUpdateStock={handleUpdateStock} 
               />
+            )}
+            {activeTab === 'finance' && (
+              <FinanceTab />
             )}
             {activeTab === 'products' && (
               <ProductsTab 

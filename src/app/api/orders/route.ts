@@ -23,7 +23,10 @@ export async function GET(req: Request) {
 
   let orders;
   if (user.role === 'ADMIN') {
-    orders = await Order.find({}).populate('items.product').sort({ createdAt: -1 });
+    orders = await Order.find({})
+      .populate('user', 'name email')
+      .populate('items.product')
+      .sort({ createdAt: -1 });
   } else {
     orders = await Order.find({ user: user.id }).populate('items.product').sort({ createdAt: -1 });
   }
@@ -96,14 +99,19 @@ export async function POST(req: Request) {
       );
     }
 
+    // Populate order for response and socket
+    const populatedOrder = await Order.findById(order._id)
+      .populate('user', 'name email')
+      .populate('items.product');
+
     // Emit Socket Event
     const io = (global as any).io;
     if (io) {
-      io.emit('new-order', order);
+      io.emit('new-order', populatedOrder);
       // Also emit low stock alerts if needed
     }
 
-    return NextResponse.json(order, { status: 201 });
+    return NextResponse.json(populatedOrder, { status: 201 });
   } catch (error) {
     console.error(error);
     if (error instanceof z.ZodError) {

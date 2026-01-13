@@ -23,6 +23,13 @@ const OrderSchema = new Schema({
     ], 
     default: 'PENDING' 
   },
+  paymentStatus: {
+    type: String,
+    enum: ['UNPAID', 'PARTIAL', 'PAID'],
+    default: 'UNPAID'
+  },
+  amountPaid: { type: Number, default: 0 },
+  paymentMethod: { type: String },
 }, { timestamps: true });
 
 const Order = models.Order || model('Order', OrderSchema);
