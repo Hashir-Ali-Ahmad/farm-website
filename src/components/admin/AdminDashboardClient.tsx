@@ -21,6 +21,7 @@ export default function AdminDashboardClient() {
   const [users, setUsers] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState('orders');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     fetch('/api/socket');
@@ -70,6 +71,7 @@ export default function AdminDashboardClient() {
   }, []);
 
   const fetchData = async () => {
+    setIsLoading(true);
     const [ordersRes, productsRes, invRes, msgsRes, usersRes] = await Promise.all([
       fetch('/api/orders'),
       fetch('/api/products'),
@@ -90,6 +92,7 @@ export default function AdminDashboardClient() {
     }
     if (msgsRes.ok) setMessages(await msgsRes.json());
     if (usersRes.ok) setUsers(await usersRes.json());
+    setIsLoading(false);
   };
 
   useEffect(() => { fetchData(); }, []);
@@ -154,6 +157,7 @@ export default function AdminDashboardClient() {
             {activeTab === 'orders' && (
               <OrdersTab 
                 orders={orders} 
+                isLoading={isLoading}
                 onUpdateStatus={handleUpdateOrderStatus} 
                 onDelete={handleDeleteOrder} 
               />
@@ -168,6 +172,7 @@ export default function AdminDashboardClient() {
             {activeTab === 'products' && (
               <ProductsTab 
                 products={products} 
+                isLoading={isLoading}
                 onRefresh={fetchData} 
                 onDelete={handleDeleteProduct} 
               />
@@ -176,7 +181,7 @@ export default function AdminDashboardClient() {
               <MessagesTab messages={messages} />
             )}
             {activeTab === 'users' && (
-              <UsersTab users={users} onRefresh={fetchData} />
+              <UsersTab users={users} isLoading={isLoading} onRefresh={fetchData} />
             )}
           </div>
         </main>

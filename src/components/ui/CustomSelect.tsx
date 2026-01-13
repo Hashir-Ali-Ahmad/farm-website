@@ -29,6 +29,7 @@ export default function CustomSelect({ value, options, onChange, className }: { 
         left: rect.left,
         width: rect.width,
         zIndex: 9999,
+        opacity: 1,
       });
     }
   }, [isOpen]);
@@ -50,7 +51,11 @@ export default function CustomSelect({ value, options, onChange, className }: { 
       
       {isOpen && (
         <div 
-          style={dropdownStyle}
+          style={{
+             position: 'fixed',
+             opacity: 0,
+             ...dropdownStyle
+          }}
           className="bg-white border border-gray-100 rounded-2xl shadow-2xl overflow-hidden py-2 animate-in fade-in slide-in-from-top-2 duration-200 max-h-60 overflow-y-auto"
         >
           {normalizedOptions.map((opt) => (

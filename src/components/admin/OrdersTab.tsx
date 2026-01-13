@@ -4,14 +4,65 @@ import { Trash2 } from 'lucide-react';
 import { formatCurrency } from '@/lib/format';
 import CustomSelect from '@/components/ui/CustomSelect';
 import { ORDER_STATUSES } from '@/types';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 interface OrdersTabProps {
   orders: any[];
+  isLoading?: boolean;
   onUpdateStatus: (orderId: string, status: string) => void;
   onDelete: (orderId: string) => void;
 }
 
-export default function OrdersTab({ orders, onUpdateStatus, onDelete }: OrdersTabProps) {
+export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, onDelete }: OrdersTabProps) {
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        {/* Mobile Skeleton */}
+        <div className="grid grid-cols-1 gap-4 lg:hidden">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="bg-white p-5 rounded-3xl shadow-sm border border-gray-100 space-y-4">
+              <div className="flex justify-between items-start">
+                <Skeleton className="h-4 w-16" />
+                <Skeleton className="h-8 w-8 rounded-lg" />
+              </div>
+              <div className="flex justify-between items-center">
+                <Skeleton className="h-6 w-24 rounded-full" />
+                <Skeleton className="h-6 w-20" />
+              </div>
+              <div className="pt-4 border-t border-gray-50">
+                 <Skeleton className="h-10 w-full rounded-xl" />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Skeleton */}
+        <div className="hidden lg:block bg-white rounded-[32px] shadow-sm border border-gray-100">
+          <table className="w-full text-left">
+            <thead className="bg-gray-50/50 text-gray-400 font-black text-[10px] uppercase tracking-widest border-b">
+              <tr><th className="px-8 py-5">Order ID</th><th className="px-8 py-5">Status</th><th className="px-8 py-5 text-center">Total</th><th className="px-8 py-5 text-right">Actions</th></tr>
+            </thead>
+            <tbody className="divide-y divide-gray-50">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <tr key={i}>
+                  <td className="px-8 py-5"><Skeleton className="h-4 w-20" /></td>
+                  <td className="px-8 py-5"><Skeleton className="h-6 w-24 rounded-full" /></td>
+                  <td className="px-8 py-5 text-center"><Skeleton className="h-6 w-16 mx-auto" /></td>
+                  <td className="px-8 py-5 text-right">
+                     <div className="flex items-center justify-end gap-3">
+                        <Skeleton className="h-10 w-48 rounded-xl" />
+                        <Skeleton className="h-9 w-9 rounded-xl" />
+                     </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 lg:hidden">
