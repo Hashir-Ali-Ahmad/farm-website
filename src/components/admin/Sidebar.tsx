@@ -26,7 +26,10 @@ export default function Sidebar({ isOpen, onClose, activeTab, onTabChange }: Sid
     )}>
       <div className="h-full flex flex-col">
         <div className="p-8 flex items-center justify-between">
-          <img src="/logo.svg" alt="Logo" className="h-8" />
+              <span 
+                className="font-extrabold text-2xl tracking-tight transition-colors duration-300">
+                Farm<span style={{ color: '#8c6b4f' }}>Admin</span>
+              </span>         
           <button onClick={onClose} className="md:hidden text-gray-400 hover:text-gray-900"><X size={24}/></button>
         </div>
 
@@ -53,7 +56,6 @@ export default function Sidebar({ isOpen, onClose, activeTab, onTabChange }: Sid
           
           <Link
             href="/"
-            target="_blank"
             className="w-full flex items-center gap-4 px-6 py-4 rounded-2xl text-sm font-bold text-gray-500 hover:bg-gray-50 hover:text-gray-900 transition-all duration-200 group mt-4 border-t border-gray-100"
           >
             <ExternalLink size={20} className="group-hover:scale-110 transition-transform duration-300" />
