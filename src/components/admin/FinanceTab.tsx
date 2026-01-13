@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { formatCurrency } from '@/lib/format';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { DollarSign, Clock, TrendingUp, CreditCard, ArrowUpRight, ArrowDownRight, RefreshCw, CheckCircle } from 'lucide-react';
+import { DollarSign, Clock, TrendingUp, CreditCard, ArrowUpRight, ArrowDownRight, RefreshCw, CheckCircle, Calendar } from 'lucide-react';
 
 interface FinanceTabProps {
   isLoading?: boolean; // Optional prop if parent manages loading, but this tab fetches its own specific data usually
@@ -12,11 +12,17 @@ interface FinanceTabProps {
 export default function FinanceTab() {
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
 
   const fetchStats = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/finance');
+      const params = new URLSearchParams();
+      if (startDate) params.append('startDate', startDate);
+      if (endDate) params.append('endDate', endDate);
+      
+      const res = await fetch(`/api/finance?${params.toString()}`);
       if (res.ok) {
         setStats(await res.json());
       }
@@ -31,7 +37,7 @@ export default function FinanceTab() {
     fetchStats();
   }, []);
 
-  if (loading) {
+  if (loading && !stats) { // Show skeleton only on initial load or if we want to clear old data
     return (
       <div className="space-y-6">
          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -47,14 +53,46 @@ export default function FinanceTab() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
            <h2 className="text-2xl font-black text-gray-900 tracking-tight">Financial Overview</h2>
            <p className="text-sm font-bold text-gray-400">Track your business cash flow</p>
         </div>
-        <button onClick={fetchStats} className="p-3 bg-white border border-gray-100 rounded-xl hover:shadow-lg transition-all text-gray-400 hover:text-primary">
-          <RefreshCw size={20} />
-        </button>
+        
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2 bg-white p-1.5 rounded-2xl border border-gray-100 shadow-sm">
+            <div className="relative group">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <Calendar size={14} className="text-gray-400 group-hover:text-primary transition-colors" />
+              </div>
+              <input 
+                type="date" 
+                className="pl-9 pr-3 py-2.5 bg-gray-50 rounded-xl text-xs font-bold text-gray-600 uppercase tracking-wider outline-none focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer hover:bg-gray-100 w-32"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+              />
+            </div>
+            <span className="text-gray-300 font-black text-xs">TO</span>
+            <div className="relative group">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <Calendar size={14} className="text-gray-400 group-hover:text-primary transition-colors" />
+              </div>
+              <input 
+                type="date" 
+                className="pl-9 pr-3 py-2.5 bg-gray-50 rounded-xl text-xs font-bold text-gray-600 uppercase tracking-wider outline-none focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer hover:bg-gray-100 w-32"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+              />
+            </div>
+          </div>
+          <button 
+            onClick={fetchStats} 
+            className="p-3 bg-primary text-white rounded-2xl shadow-lg shadow-primary/30 hover:shadow-xl hover:bg-primary-dark transition-all active:scale-95 flex items-center justify-center"
+            title="Apply Filter"
+          >
+            <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
+          </button>
+        </div>
       </div>
 
       {/* KPI Cards */}
