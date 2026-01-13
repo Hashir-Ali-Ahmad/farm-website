@@ -67,6 +67,22 @@ export default function AdminDashboardClient() {
       setProducts(prev => prev.filter(p => p._id !== productId));
     });
 
+    // Users
+    socket.on('user-update', (updatedUser) => {
+      setUsers(prev => {
+        const index = prev.findIndex(u => u._id === updatedUser._id);
+        if (index > -1) {
+          const newUsers = [...prev];
+          newUsers[index] = updatedUser;
+          return newUsers;
+        }
+        return [updatedUser, ...prev];
+      });
+    });
+    socket.on('user-delete', (userId) => {
+      setUsers(prev => prev.filter(u => u._id !== userId));
+    });
+
     return () => { if (socket) socket.disconnect(); };
   }, []);
 

@@ -8,10 +8,12 @@ declare module "next-auth" {
     user: {
       id: string
       role: 'ADMIN' | 'WHOLESALE' | 'RETAIL'
+      status: 'ACTIVE' | 'BANNED'
     } & DefaultSession["user"]
   }
 
   interface User extends DefaultUser {
     role: 'ADMIN' | 'WHOLESALE' | 'RETAIL'
+    status: 'ACTIVE' | 'BANNED'
   }
 }

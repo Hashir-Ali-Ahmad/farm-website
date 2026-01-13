@@ -10,9 +10,15 @@ const UserSchema = new Schema({
     enum: ['ADMIN', 'WHOLESALE', 'RETAIL'], 
     default: 'RETAIL' 
   },
+  status: {
+    type: String,
+    enum: ['ACTIVE', 'BANNED'],
+    default: 'ACTIVE'
+  },
 }, { timestamps: true });
 
 // Check if model exists before creating (for hot reload)
+// Added status field update check
 const User = models.User || model('User', UserSchema);
 
 export default User;
