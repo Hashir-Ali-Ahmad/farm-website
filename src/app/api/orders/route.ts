@@ -11,8 +11,15 @@ const OrderItemSchema = z.object({
   quantity: z.number().min(1),
 });
 
+const ShippingDetailsSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  contact: z.string().min(1, "Contact number is required"),
+  address: z.string().min(1, "Address is required"),
+});
+
 const OrderSchema = z.object({
   items: z.array(OrderItemSchema).min(1),
+  shippingDetails: ShippingDetailsSchema,
 });
 
 export async function GET(req: Request) {
@@ -40,7 +47,7 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const { items } = OrderSchema.parse(body);
+    const { items, shippingDetails } = OrderSchema.parse(body);
 
     await dbConnect();
 
@@ -88,15 +95,23 @@ export async function POST(req: Request) {
       user: user.id,
       items: orderItems,
       totalAmount,
-      status: 'PENDING' // Or CONFIRMED if payment not required
+      status: 'PENDING', // Or CONFIRMED if payment not required
+      shippingDetails
     });
+
+    const io = (global as any).io;
 
     // Deduct Inventory
     for (const item of orderItems) {
-      await Inventory.findOneAndUpdate(
+      const updatedInventory = await Inventory.findOneAndUpdate(
         { product: item.product },
-        { $inc: { quantity: -item.quantity } }
+        { $inc: { quantity: -item.quantity } },
+        { new: true }
       );
+      
+      if (io && updatedInventory) {
+        io.emit('inventory-update', updatedInventory);
+      }
     }
 
     // Populate order for response and socket
@@ -105,7 +120,6 @@ export async function POST(req: Request) {
       .populate('items.product');
 
     // Emit Socket Event
-    const io = (global as any).io;
     if (io) {
       io.emit('new-order', populatedOrder);
       // Also emit low stock alerts if needed

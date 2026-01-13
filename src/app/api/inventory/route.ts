@@ -30,6 +30,7 @@ export async function POST(req: Request) {
     );
 
     const io = (global as any).io;
+    console.log('Inventory API - Socket IO available:', !!io);
     if (io) {
       io.emit('inventory-update', inventory);
     }

@@ -30,6 +30,11 @@ const OrderSchema = new Schema({
   },
   amountPaid: { type: Number, default: 0 },
   paymentMethod: { type: String },
+  shippingDetails: {
+    name: { type: String, required: true },
+    contact: { type: String, required: true },
+    address: { type: String, required: true }
+  }
 }, { timestamps: true });
 
 const Order = models.Order || model('Order', OrderSchema);

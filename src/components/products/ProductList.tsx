@@ -112,7 +112,8 @@ export default function ProductList({ products }: { products: Product[] }) {
       name: product.name,
       price: getPrice(product),
       quantity: qty,
-      moq: product.moq
+      moq: product.moq,
+      image: product.image
     });
     alert('Added to cart!');
   };
