@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Trash2, DollarSign, CheckCircle, Eye, X, Mail, User, Package, Calendar, Tag } from 'lucide-react';
+import { Trash2, DollarSign, CheckCircle, Eye, X, Mail, User, Package, Calendar, Tag, Truck } from 'lucide-react';
 import { formatCurrency } from '@/lib/format';
 import CustomSelect from '@/components/ui/CustomSelect';
 import { ORDER_STATUSES } from '@/types';
@@ -266,6 +266,29 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
                   </div>
                 </div>
               </div>
+
+              {/* Shipping Details Section */}
+              {selectedOrderDetails.shippingDetails && (
+                <div className="bg-white border border-gray-100 p-6 rounded-[32px] space-y-4 shadow-sm">
+                  <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-2">
+                    <Truck size={14} /> Shipping Logistics
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <p className="text-xs font-bold text-gray-400 mb-1">Recipient Name</p>
+                      <p className="font-black text-gray-900">{selectedOrderDetails.shippingDetails.name}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-gray-400 mb-1">Contact Number</p>
+                      <p className="font-black text-gray-900">{selectedOrderDetails.shippingDetails.contact}</p>
+                    </div>
+                    <div className="md:col-span-2">
+                      <p className="text-xs font-bold text-gray-400 mb-1">Delivery Address</p>
+                      <p className="font-black text-gray-900 leading-relaxed">{selectedOrderDetails.shippingDetails.address}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Order Status Section */}
               <div className="grid grid-cols-2 gap-6">
