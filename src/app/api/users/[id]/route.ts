@@ -3,6 +3,9 @@ import dbConnect from '@/lib/db';
 import User from '@/models/User';
 import { isAdmin, unauthorizedResponse } from '@/lib/api-auth';
 
+import clientPromise from '@/lib/mongodb';
+import { ObjectId } from 'mongodb';
+
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> | { id: string } }
@@ -57,6 +60,11 @@ export async function DELETE(
       console.log('User not found during delete:', id);
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
+
+    // Terminate user sessions (NextAuth)
+    const client = await clientPromise;
+    const sessionsCollection = client.db().collection("sessions");
+    await sessionsCollection.deleteMany({ userId: new ObjectId(id) });
 
     // Emit socket event for real-time updates
     const io = (global as any).io;

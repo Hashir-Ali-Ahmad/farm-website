@@ -3,6 +3,7 @@ import dbConnect from '@/lib/db';
 import Order from '@/models/Order';
 import Product from '@/models/Product';
 import Inventory from '@/models/Inventory';
+import '@/models/User'; // Ensure User model is registered
 import { getCurrentUser } from '@/lib/api-auth';
 import { z } from 'zod';
 
@@ -93,6 +94,8 @@ export async function POST(req: Request) {
     // Create Order
     const order = await Order.create({
       user: user.id,
+      customerName: user.name,
+      customerEmail: user.email,
       items: orderItems,
       totalAmount,
       status: 'PENDING', // Or CONFIRMED if payment not required

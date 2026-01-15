@@ -2,7 +2,9 @@ import mongoose, { Schema, model, models } from 'mongoose';
 
 const TransactionSchema = new Schema({
   orderId: { type: Schema.Types.ObjectId, ref: 'Order', required: false }, // Optional: General income might not have an order
-  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true }, // Who made the payment
+  userId: { type: Schema.Types.ObjectId, ref: 'User', required: false }, // Who made the payment (Optional if user deleted)
+  customerName: { type: String }, // Snapshot
+  customerEmail: { type: String }, // Snapshot
   amount: { type: Number, required: true },
   type: { 
     type: String, 

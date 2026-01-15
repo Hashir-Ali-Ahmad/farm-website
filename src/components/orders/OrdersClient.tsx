@@ -14,7 +14,6 @@ export default function OrdersClient({ initialOrders }: { initialOrders: any[] }
   const { data: session } = useSession();
 
   useEffect(() => {
-    fetch('/api/socket');
     socket = io();
 
     socket.on('new-order', (order) => {

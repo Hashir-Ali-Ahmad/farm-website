@@ -108,7 +108,7 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
             <div className="flex justify-between items-start">
               <p className="font-mono text-xs font-bold text-gray-400">#{order._id.slice(-6)}</p>
               <div className="flex gap-2">
-                <button onClick={() => setSelectedOrderDetails(order)} className="text-blue-400 p-2 hover:bg-blue-50 rounded-lg"><Eye size={18} /></button>
+                <button onClick={() => setSelectedOrderDetails(order)} className="text-green-400 p-2 hover:bg-green-50 rounded-lg"><Eye size={18} /></button>
                 <button onClick={() => onDelete(order._id)} className="text-red-400 p-2 hover:bg-red-50 rounded-lg"><Trash2 size={18} /></button>
               </div>
             </div>
@@ -176,7 +176,6 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
                       <button 
                         onClick={() => setSelectedOrderForPayment(order)}
                         className="p-1.5 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-colors"
-                        title="Record Payment"
                       >
                         <DollarSign size={16} />
                       </button>
@@ -187,7 +186,7 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
                 <td className="px-8 py-5 text-right">
                    <div className="flex items-center justify-end gap-3">
                       <CustomSelect value={order.status} options={ORDER_STATUSES} onChange={(val) => onUpdateStatus(order._id, val)} className="w-48" />
-                      <button onClick={() => setSelectedOrderDetails(order)} className="p-2.5 text-blue-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all" title="View Details"><Eye size={18}/></button>
+                      <button onClick={() => setSelectedOrderDetails(order)} className="p-2.5 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-xl transition-all" title="View Details"><Eye size={18}/></button>
                       <button onClick={() => onDelete(order._id)} className="p-2.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all" title="Delete Order"><Trash2 size={18}/></button>
                    </div>
                 </td>
@@ -233,11 +232,15 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <p className="text-xs font-bold text-gray-400 mb-1">Full Name</p>
-                    <p className="font-black text-gray-900">{selectedOrderDetails.user?.name || 'Guest User'}</p>
+                    <p className="font-black text-gray-900">
+                      {selectedOrderDetails.user?.name || selectedOrderDetails.customerName || 'Deleted User'}
+                    </p>
                   </div>
                   <div>
                     <p className="text-xs font-bold text-gray-400 mb-1 flex items-center gap-1.5"><Mail size={12}/> Email Address</p>
-                    <p className="font-black text-gray-900 break-all">{selectedOrderDetails.user?.email || 'N/A'}</p>
+                    <p className="font-black text-gray-900 break-all">
+                      {selectedOrderDetails.user?.email || selectedOrderDetails.customerEmail || 'N/A'}
+                    </p>
                   </div>
                 </div>
               </div>

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import Inventory from '@/models/Inventory';
+import '@/models/Product'; // Ensure Product model is registered for populate
 import { isAdmin, unauthorizedResponse } from '@/lib/api-auth';
 import { z } from 'zod';
 

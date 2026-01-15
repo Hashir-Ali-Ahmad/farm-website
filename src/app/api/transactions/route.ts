@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import Transaction from '@/models/Transaction';
 import Order from '@/models/Order';
+import User from '@/models/User';
 import { isAdmin, unauthorizedResponse } from '@/lib/api-auth';
 import { generateReferenceNumber, reconcileOrderPayment } from '@/lib/payment-service';
 
@@ -30,10 +31,29 @@ export async function POST(req: Request) {
       reference = await generateReferenceNumber();
     }
 
+    // Fetch user for snapshot
+    let userSnapshot = null;
+    if (userId) {
+      try {
+        console.log('Fetching user:', userId);
+        userSnapshot = await User.findById(userId);
+      } catch (e) {
+        console.log('User fetch failed (expected if deleted):', e);
+      }
+    }
+
+    // Use Order snapshots as fallback if User is deleted
+    const snapshotName = userSnapshot?.name || currentOrder.customerName || 'Deleted User';
+    const snapshotEmail = userSnapshot?.email || currentOrder.customerEmail || 'N/A';
+
+    console.log('Creating transaction with:', { orderId, userId, amount });
+
     // 1. Create Transaction
     const transaction = await Transaction.create({
       orderId,
-      userId,
+      userId: userSnapshot ? userId : undefined, // Only link if user exists
+      customerName: snapshotName,
+      customerEmail: snapshotEmail,
       amount,
       type: 'INCOME',
       status: 'COMPLETED',
@@ -41,9 +61,13 @@ export async function POST(req: Request) {
       reference
     });
 
+    console.log('Transaction created:', transaction._id);
+
     // 2. Reconcile Order Payment (Source of Truth)
     // This function now returns the populated order
+    console.log('Reconciling order:', orderId);
     const updatedOrder = await reconcileOrderPayment(orderId);
+    console.log('Reconciliation done');
 
     // Emit socket event for real-time updates
     const io = (global as any).io;
@@ -52,8 +76,8 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json(transaction, { status: 201 });
-  } catch (error) {
-    console.error('Transaction creation error:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  } catch (error: any) {
+    console.error('Transaction creation error FULL:', error);
+    return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 });
   }
 }

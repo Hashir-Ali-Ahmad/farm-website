@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import Transaction from '@/models/Transaction';
 import Order from '@/models/Order';
+import '@/models/User'; // Ensure User model is registered
 import { isAdmin, unauthorizedResponse } from '@/lib/api-auth';
 
 export async function GET(req: Request) {

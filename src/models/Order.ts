@@ -2,6 +2,8 @@ import mongoose, { Schema, model, models } from 'mongoose';
 
 const OrderSchema = new Schema({
   user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  customerName: { type: String }, // Snapshot
+  customerEmail: { type: String }, // Snapshot
   items: [{
     product: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
     quantity: { type: Number, required: true },

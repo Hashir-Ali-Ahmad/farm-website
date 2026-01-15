@@ -25,10 +25,10 @@ export default function AdminDashboardClient() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // fetch('/api/socket'); // Removed: Route does not exist and server.ts initializes socket
+    // Socket initialization
     socket = io();
     
-    // Orders
+    // Listen for real-time updates
     socket.on('new-order', (order) => {
       setOrders(prev => [order, ...prev]);
     });

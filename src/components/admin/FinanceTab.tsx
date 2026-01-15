@@ -193,7 +193,14 @@ export default function FinanceTab() {
                   <td className="px-8 py-5">
                     <div className="flex flex-col">
                       <span className="font-bold text-gray-900 text-sm">{tx.reference || 'N/A'}</span>
-                      <span className="text-xs text-gray-400 font-mono">Ord: #{tx.orderId?._id?.slice(-6) || 'Unknown'}</span>
+                      <span className="text-xs text-gray-400 font-mono">
+                        {tx.userId?.name 
+                          ? `User: ${tx.userId.name}` 
+                          : tx.customerName 
+                            ? `User: ${tx.customerName} (Del)` 
+                            : 'User: Deleted'}
+                      </span>
+                      <span className="text-[10px] text-gray-300 font-mono mt-0.5">Ord: #{tx.orderId?._id?.slice(-6) || 'Unknown'}</span>
                     </div>
                   </td>
                   <td className="px-8 py-5">

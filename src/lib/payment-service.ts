@@ -1,6 +1,7 @@
 import dbConnect from '@/lib/db';
 import Transaction from '@/models/Transaction';
 import Order from '@/models/Order';
+import mongoose from 'mongoose';
 import { randomBytes } from 'crypto';
 
 export async function generateReferenceNumber(): Promise<string> {
@@ -17,7 +18,7 @@ export async function reconcileOrderPayment(orderId: string) {
   const result = await Transaction.aggregate([
     { 
       $match: { 
-        orderId: typeof orderId === 'string' ? new (require('mongoose').Types.ObjectId)(orderId) : orderId,
+        orderId: typeof orderId === 'string' ? new mongoose.Types.ObjectId(orderId) : orderId,
         type: 'INCOME', // Only count income
         status: 'COMPLETED'
       } 

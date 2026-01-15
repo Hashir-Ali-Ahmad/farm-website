@@ -33,7 +33,7 @@ export default function PaymentModal({ order, onClose, onSuccess }: PaymentModal
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           orderId: order._id,
-          userId: order.user._id || order.user, // Handle populated or unpopulated user
+          userId: order.user?._id || (typeof order.user === 'string' ? order.user : null), // Handle populated, unpopulated, or deleted user
           amount: amountToPay,
           paymentMethod,
           reference
@@ -44,7 +44,8 @@ export default function PaymentModal({ order, onClose, onSuccess }: PaymentModal
         onSuccess();
         onClose();
       } else {
-        alert('Failed to record payment');
+        const errorData = await res.json();
+        alert(`Failed to record payment: ${errorData.error || 'Unknown error'}`);
       }
     } catch (error) {
       alert('An error occurred');
@@ -106,10 +107,10 @@ export default function PaymentModal({ order, onClose, onSuccess }: PaymentModal
             <div className="animate-in fade-in slide-in-from-top-2">
               <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 mb-2 block">Amount Received</label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">$</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">Rs</span>
                 <input 
                   type="number" 
-                  className="w-full bg-white border-2 border-gray-100 p-4 pl-8 rounded-2xl focus:border-primary/20 outline-none transition-all text-lg font-bold"
+                  className="w-full bg-white border-2 border-gray-100 p-4 pl-12 rounded-2xl focus:border-primary/20 outline-none transition-all text-lg font-bold"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   max={pendingAmount}

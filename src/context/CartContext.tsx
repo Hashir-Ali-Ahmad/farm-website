@@ -52,7 +52,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [items]);
 
   useEffect(() => {
-    fetch('/api/socket');
     socket = io();
 
     socket.on('product-update', (updatedProduct: any) => {

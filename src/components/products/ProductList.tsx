@@ -31,7 +31,6 @@ export default function ProductList({ products }: { products: Product[] }) {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   useEffect(() => {
-    fetch('/api/socket');
     socket = io();
 
     // Fetch initial inventory
