@@ -61,17 +61,17 @@ export default function PaymentModal({ order, onClose, onSuccess }: PaymentModal
   ];
 
   return (
-    <div className="fixed inset-0 bg-[#1b3115]/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-      <div className="bg-white rounded-[40px] w-full max-w-lg shadow-2xl relative animate-in fade-in zoom-in duration-300 overflow-hidden">
-        <div className="p-8 pb-4 flex items-center justify-between border-b border-gray-100 bg-gradient-to-r from-[#2d4a22]/5 to-transparent">
+    <div className="fixed inset-0 bg-[#1b3115]/60 backdrop-blur-sm z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-white rounded-t-[32px] sm:rounded-[40px] w-full max-w-lg shadow-2xl relative animate-in fade-in slide-in-from-bottom sm:zoom-in duration-300 max-h-[90vh] sm:max-h-[85vh] overflow-hidden flex flex-col">
+        <div className="p-6 sm:p-8 pb-4 flex items-center justify-between border-b border-gray-100 bg-gradient-to-r from-[#2d4a22]/5 to-transparent shrink-0">
            <div>
-             <h3 className="text-2xl font-black text-[#1b3115] tracking-tight">Record Payment</h3>
+             <h3 className="text-xl sm:text-2xl font-black text-[#1b3115] tracking-tight">Record Payment</h3>
              <p className="text-xs font-bold text-[#8c6b4f] mt-1">Order #{order._id.slice(-6)}</p>
            </div>
            <button onClick={onClose} className="text-gray-400 hover:text-[#1b3115] bg-gray-100 hover:bg-gray-200 p-2 rounded-full transition-colors"><X size={24}/></button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-8 space-y-6">
+        <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6 overflow-y-auto flex-1">
           <div className="bg-gradient-to-r from-[#2d4a22]/10 to-[#8c6b4f]/10 p-6 rounded-3xl flex justify-between items-center border border-[#2d4a22]/10">
             <div>
               <p className="text-xs font-black text-[#8c6b4f] uppercase tracking-widest mb-1">Pending Amount</p>
