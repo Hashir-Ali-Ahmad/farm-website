@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Package, Clock, CheckCircle, XCircle, Truck, ShoppingBag, Calendar, DollarSign, ChevronDown, ChevronUp, Leaf, Sparkles } from 'lucide-react';
+import { Package, Clock, CheckCircle, XCircle, Truck, ShoppingBag, Calendar, DollarSign, ChevronDown, ChevronUp, Leaf, Sparkles, Eye } from 'lucide-react';
 import { formatCurrency } from '@/lib/format';
 import { io, Socket } from 'socket.io-client';
 import { useSession } from 'next-auth/react';
@@ -235,10 +235,18 @@ export default function OrdersClient({ initialOrders }: { initialOrders: any[] }
                           ))}
                         </div>
 
-                        <div className="mt-6 pt-6 border-t border-gray-100 flex justify-between items-end">
-                          <p className="text-xs font-bold text-[#8c6b4f]">
-                            Order ID: <span className="font-mono text-gray-500 select-all">{order._id}</span>
-                          </p>
+                        <div className="mt-6 pt-6 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
+                          <div className="flex flex-col sm:flex-row gap-3">
+                            <Link 
+                              href={`/track/${order._id}`}
+                              className="inline-flex items-center gap-2 bg-[#2d4a22] text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-[#1b3115] transition-all shadow-lg shadow-[#2d4a22]/20"
+                            >
+                              <Eye size={16} /> Track Order
+                            </Link>
+                            <p className="text-xs font-bold text-[#8c6b4f] flex items-center">
+                              ID: <span className="font-mono text-gray-500 ml-1 select-all">{order._id.slice(-8)}</span>
+                            </p>
+                          </div>
                           <div className="text-right">
                             <p className="text-[10px] font-black text-[#8c6b4f] uppercase tracking-widest mb-1">Total</p>
                             <p className="text-2xl font-black text-[#1b3115]">{formatCurrency(order.totalAmount)}</p>
