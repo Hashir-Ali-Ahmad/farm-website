@@ -4,7 +4,7 @@ import { formatCurrency } from '@/lib/format';
 import { useSession } from 'next-auth/react';
 import { useCart } from '@/context/CartContext';
 import { useState, useEffect } from 'react';
-import { ShoppingCart, Package, Info, AlertTriangle, Eye, X, CheckCircle2 } from 'lucide-react';
+import { ShoppingCart, Package, Info, AlertTriangle, Eye, X, CheckCircle2, Search, Filter, ArrowUpDown, Check } from 'lucide-react';
 import { io, Socket } from 'socket.io-client';
 import clsx from 'clsx';
 
@@ -18,6 +18,8 @@ type Product = {
   unit: string;
   moq: number;
   image?: string;
+  createdAt: string;
+  salesCount?: number;
 };
 
 let socket: Socket;
@@ -29,6 +31,87 @@ export default function ProductList({ products }: { products: Product[] }) {
   const [localProducts, setLocalProducts] = useState<Product[]>(products);
   const [inventory, setInventory] = useState<Record<string, number>>({});
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+
+  // Search & Filter states
+  const [searchQuery, setSearchQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('ALL');
+  const [sortBy, setSortBy] = useState('default');
+  const [availabilityFilter, setAvailabilityFilter] = useState('ALL');
+  const [showFilters, setShowFilters] = useState(false);
+  // Calculate dynamic max price from currently loaded products
+  const currentMaxPrice = localProducts.length > 0 
+    ? Math.max(...localProducts.map(p => {
+        const pPrice = p.price || 0;
+        const pWholesale = p.wholesalePrice || 0;
+        return Math.max(pPrice, pWholesale);
+      }))
+    : 10000;
+
+  const [minPrice, setMinPrice] = useState<number>(0);
+  const [maxPrice, setMaxPrice] = useState<number>(currentMaxPrice);
+
+  // Sync maxPrice if it was at the previous max and a new more expensive product is added
+  useEffect(() => {
+    if (maxPrice < currentMaxPrice) {
+      // If the user hasn't manually lowered the max price (it was at previous max), expand it
+      // For simplicity, if we are at "default" or "all" we should show everything
+      // But we don't want to override user's manual filter if they specifically chose a lower max
+      // However, for the first-time setup or after "clear all", we want to stay synced.
+    }
+  }, [currentMaxPrice]);
+
+  // Get unique categories from products
+  const categories = ['ALL', ...new Set(localProducts.map(p => p.category))];
+
+  const getPrice = (product: Product) => {
+    if (session?.user?.role === 'WHOLESALE' && product.wholesalePrice) {
+      return product.wholesalePrice;
+    }
+    return product.price;
+  };
+
+  // Filter and sort products
+  const filteredProducts = localProducts
+    .filter(product => {
+      // Search filter
+      const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        product.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (product.description?.toLowerCase().includes(searchQuery.toLowerCase()));
+      
+      // Category filter
+      const matchesCategory = categoryFilter === 'ALL' || product.category === categoryFilter;
+      
+      // Availability filter
+      const stock = inventory[product._id] || 0;
+      const matchesAvailability = 
+        availabilityFilter === 'ALL' ||
+        (availabilityFilter === 'IN_STOCK' && stock > 0) ||
+        (availabilityFilter === 'OUT_OF_STOCK' && stock < 1);
+      
+      // Price range filter
+      const currentPrice = getPrice(product);
+      const matchesPrice = currentPrice >= minPrice && currentPrice <= maxPrice;
+      
+      return matchesSearch && matchesCategory && matchesAvailability && matchesPrice;
+    })
+    .sort((a, b) => {
+      switch (sortBy) {
+        case 'price_low':
+          return getPrice(a) - getPrice(b);
+        case 'price_high':
+          return getPrice(b) - getPrice(a);
+        case 'name_asc':
+          return a.name.localeCompare(b.name);
+        case 'name_desc':
+          return b.name.localeCompare(a.name);
+        case 'newest':
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        case 'popularity':
+          return (b.salesCount || 0) - (a.salesCount || 0);
+        default:
+          return 0;
+      }
+    });
 
   useEffect(() => {
     socket = io();
@@ -53,6 +136,10 @@ export default function ProductList({ products }: { products: Product[] }) {
           newProducts[index] = updatedProduct;
           return newProducts;
         } else {
+          // If a new product is added, and its price is higher than current maxPrice, 
+          // we might want to expand maxPrice so it's visible.
+          const prodPrice = Math.max(updatedProduct.price, updatedProduct.wholesalePrice || 0);
+          setMaxPrice(currentMax => Math.max(currentMax, prodPrice));
           return [updatedProduct, ...prev];
         }
       });
@@ -81,12 +168,7 @@ export default function ProductList({ products }: { products: Product[] }) {
     };
   }, [selectedProduct]);
 
-  const getPrice = (product: Product) => {
-    if (session?.user.role === 'WHOLESALE' && product.wholesalePrice) {
-      return product.wholesalePrice;
-    }
-    return product.price;
-  };
+
 
   const handleQuantityChange = (id: string, value: number) => {
     setQuantities(prev => ({ ...prev, [id]: value }));
@@ -186,8 +268,226 @@ export default function ProductList({ products }: { products: Product[] }) {
 
   return (
     <>
+      {/* Search and Filter Bar */}
+      <div className="mb-8 space-y-4">
+        {/* Search Bar */}
+        <div className="relative">
+          <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8c6b4f]" />
+          <input
+            type="text"
+            placeholder="Search products by name, category..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-2xl text-sm font-medium focus:border-[#2d4a22] focus:ring-2 focus:ring-[#2d4a22]/10 outline-none transition-all shadow-sm"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="absolute right-4 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-100 rounded-full transition-colors"
+            >
+              <X size={16} className="text-gray-400" />
+            </button>
+          )}
+        </div>
+
+        {/* Filter Toggle & Quick Filters */}
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className={clsx(
+              "flex items-center gap-2 px-4 py-2.5 rounded-xl border font-bold text-sm transition-all",
+              showFilters 
+                ? "bg-[#2d4a22] text-white border-[#2d4a22]" 
+                : "bg-white border-gray-200 text-[#1b3115] hover:border-[#2d4a22]/30"
+            )}
+          >
+            <Filter size={16} />
+            Filters
+            {(categoryFilter !== 'ALL' || availabilityFilter !== 'ALL') && (
+              <span className="h-2 w-2 bg-[#8c6b4f] rounded-full" />
+            )}
+          </button>
+
+          {/* Sort Dropdown */}
+          <div className="relative group">
+            <button className="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl font-bold text-sm text-[#1b3115] hover:border-[#2d4a22]/30 transition-all">
+              <ArrowUpDown size={16} />
+              {sortBy === 'default' && 'Sort by'}
+              {sortBy === 'price_low' && 'Price: Low to High'}
+              {sortBy === 'price_high' && 'Price: High to Low'}
+              {sortBy === 'name_asc' && 'Name: A-Z'}
+              {sortBy === 'name_desc' && 'Name: Z-A'}
+              {sortBy === 'newest' && 'Newest Arrivals'}
+              {sortBy === 'popularity' && 'Most Popular'}
+            </button>
+            <div className="absolute top-full left-0 mt-2 bg-white border border-gray-100 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-20 min-w-[180px] py-2">
+              {[
+                { value: 'default', label: 'Default' },
+                { value: 'popularity', label: 'Most Popular' },
+                { value: 'newest', label: 'Newest Arrivals' },
+                { value: 'price_low', label: 'Price: Low to High' },
+                { value: 'price_high', label: 'Price: High to Low' },
+                { value: 'name_asc', label: 'Name: A-Z' },
+                { value: 'name_desc', label: 'Name: Z-A' },
+              ].map(option => (
+                <button
+                  key={option.value}
+                  onClick={() => setSortBy(option.value)}
+                  className={clsx(
+                    "w-full text-left px-4 py-2 text-sm font-medium transition-colors flex items-center justify-between",
+                    sortBy === option.value 
+                      ? "bg-[#2d4a22]/10 text-[#2d4a22]" 
+                      : "text-gray-600 hover:bg-gray-50"
+                  )}
+                >
+                  {option.label}
+                  {sortBy === option.value && <Check size={14} />}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Results Count */}
+          <span className="text-sm text-[#8c6b4f] font-medium ml-auto">
+            {filteredProducts.length} product{filteredProducts.length !== 1 ? 's' : ''}
+            {(categoryFilter !== 'ALL' || availabilityFilter !== 'ALL' || searchQuery || minPrice > 0 || maxPrice < currentMaxPrice) && ' (filtered)'}
+          </span>
+        </div>
+
+        {/* Expanded Filters */}
+        {showFilters && (
+          <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm animate-in slide-in-from-top-2 duration-200">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {/* Category Filter */}
+              <div>
+                <label className="text-xs font-black text-[#8c6b4f] uppercase tracking-widest mb-3 block">Category</label>
+                <div className="flex flex-wrap gap-2">
+                  {categories.map(cat => (
+                    <button
+                      key={cat}
+                      onClick={() => setCategoryFilter(cat)}
+                      className={clsx(
+                        "px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide transition-all",
+                        categoryFilter === cat
+                          ? "bg-[#2d4a22] text-white shadow-sm"
+                          : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                      )}
+                    >
+                      {cat === 'ALL' ? 'All' : cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Price Range */}
+              <div>
+                <label className="text-xs font-black text-[#8c6b4f] uppercase tracking-widest mb-3 block">Price Range</label>
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2">
+                    <div className="relative flex-1">
+                      <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-gray-400">Rs</span>
+                      <input 
+                        type="number" 
+                        value={minPrice} 
+                        onChange={(e) => setMinPrice(Number(e.target.value))}
+                        className="w-full pl-7 pr-2 py-1.5 bg-gray-50 border border-gray-100 rounded-lg text-xs font-bold focus:bg-white focus:border-[#2d4a22] outline-none"
+                      />
+                    </div>
+                    <span className="text-gray-300">-</span>
+                    <div className="relative flex-1">
+                      <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-gray-400">Rs</span>
+                      <input 
+                        type="number" 
+                        value={maxPrice} 
+                        onChange={(e) => setMaxPrice(Number(e.target.value))}
+                        className="w-full pl-7 pr-2 py-1.5 bg-gray-50 border border-gray-100 rounded-lg text-xs font-bold focus:bg-white focus:border-[#2d4a22] outline-none"
+                      />
+                    </div>
+                  </div>
+                  <input 
+                    type="range" 
+                    min="0" 
+                    max={currentMaxPrice} 
+                    step="100"
+                    value={maxPrice}
+                    onChange={(e) => setMaxPrice(Number(e.target.value))}
+                    className="w-full h-1 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-[#2d4a22]"
+                  />
+                </div>
+              </div>
+
+              {/* Availability Filter */}
+              <div>
+                <label className="text-xs font-black text-[#8c6b4f] uppercase tracking-widest mb-3 block">Availability</label>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { value: 'ALL', label: 'All' },
+                    { value: 'IN_STOCK', label: 'In Stock' },
+                    { value: 'OUT_OF_STOCK', label: 'Out of Stock' },
+                  ].map(option => (
+                    <button
+                      key={option.value}
+                      onClick={() => setAvailabilityFilter(option.value)}
+                      className={clsx(
+                        "px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide transition-all",
+                        availabilityFilter === option.value
+                          ? "bg-[#2d4a22] text-white shadow-sm"
+                          : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                      )}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Clear Filters */}
+              <div className="flex items-end">
+                <button
+                  onClick={() => {
+                    setSearchQuery('');
+                    setCategoryFilter('ALL');
+                    setSortBy('default');
+                    setAvailabilityFilter('ALL');
+                    setMinPrice(0);
+                    setMaxPrice(currentMaxPrice);
+                    setShowFilters(false);
+                  }}
+                  className="px-4 py-2 text-xs font-black text-[#8c6b4f] hover:text-[#2d4a22] uppercase tracking-widest transition-colors flex items-center gap-2 border border-dashed border-gray-200 rounded-xl w-full justify-center hover:border-[#2d4a22]"
+                >
+                  <X size={14} /> Clear all
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* No Results */}
+      {filteredProducts.length === 0 && (
+        <div className="text-center py-16 bg-white rounded-3xl border border-gray-100">
+          <Package size={48} className="mx-auto text-gray-200 mb-4" />
+          <h3 className="text-lg font-bold text-[#1b3115] mb-2">No products found</h3>
+          <p className="text-[#8c6b4f] text-sm mb-4">Try adjusting your search or filters</p>
+          <button
+            onClick={() => {
+              setSearchQuery('');
+              setCategoryFilter('ALL');
+              setAvailabilityFilter('ALL');
+              setMinPrice(0);
+              setMaxPrice(currentMaxPrice);
+              setShowFilters(false);
+            }}
+            className="text-sm font-bold text-[#2d4a22] hover:underline"
+          >
+            Clear filters
+          </button>
+        </div>
+      )}
+
+      {/* Product Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-        {localProducts.map((product) => {
+        {filteredProducts.map((product) => {
           const isWholesale = session?.user.role === 'WHOLESALE' && product.wholesalePrice;
           const currentPrice = getPrice(product);
           const stock = inventory[product._id] || 0;
