@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { Send, CheckCircle2, AlertCircle, Loader2, User, Mail, Phone, MessageSquare } from 'lucide-react';
 import clsx from 'clsx';
 
 type FormData = {
@@ -47,7 +47,7 @@ export default function ContactForm() {
 
       setIsSuccess(true);
       reset();
-      setTimeout(() => setIsSuccess(false), 5000); // Reset success message after 5s
+      setTimeout(() => setIsSuccess(false), 5000);
     } catch (err) {
       setError('Something went wrong. Please try again later.');
     } finally {
@@ -56,23 +56,29 @@ export default function ContactForm() {
   };
 
   return (
-    <div className="bg-white p-8 rounded-[32px] shadow-xl border border-gray-100 relative overflow-hidden">
+    <div className="bg-white p-8 sm:p-10 rounded-[32px] shadow-xl border border-gray-100 relative overflow-hidden hover:shadow-2xl transition-shadow duration-500">
       {/* Decorative background element */}
-      <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full -z-10" />
+      <div className="absolute top-0 right-0 w-40 h-40 bg-[#2d4a22]/5 rounded-bl-full -z-10" />
+      <div className="absolute bottom-0 left-0 w-24 h-24 bg-[#8c6b4f]/5 rounded-tr-full -z-10" />
       
-      <h3 className="text-2xl font-black text-gray-900 mb-2">Send us a Message</h3>
-      <p className="text-gray-500 mb-8">We'd love to hear from you. Fill out the form below.</p>
+      <div className="flex items-center gap-3 mb-2">
+        <div className="p-2 bg-[#2d4a22]/10 rounded-xl">
+          <MessageSquare size={20} className="text-[#2d4a22]" />
+        </div>
+        <h3 className="text-2xl font-black text-[#1b3115]">Send us a Message</h3>
+      </div>
+      <p className="text-[#8c6b4f] mb-8">We'd love to hear from you. Fill out the form below.</p>
 
       {isSuccess ? (
         <div className="flex flex-col items-center justify-center py-12 text-center animate-fade-in-up">
-          <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-4">
-            <CheckCircle2 size={32} />
+          <div className="w-20 h-20 bg-[#2d4a22]/10 text-[#2d4a22] rounded-full flex items-center justify-center mb-6">
+            <CheckCircle2 size={40} />
           </div>
-          <h4 className="text-xl font-bold text-gray-900 mb-2">Message Sent!</h4>
-          <p className="text-gray-500">Thank you for contacting us. We'll get back to you shortly.</p>
+          <h4 className="text-xl font-black text-[#1b3115] mb-2">Message Sent!</h4>
+          <p className="text-[#8c6b4f]">Thank you for contacting us. We'll get back to you shortly.</p>
           <button 
             onClick={() => setIsSuccess(false)}
-            className="mt-6 text-primary font-bold hover:underline"
+            className="mt-6 text-[#2d4a22] font-bold hover:underline"
           >
             Send another message
           </button>
@@ -80,20 +86,22 @@ export default function ContactForm() {
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {error && (
-            <div className="bg-red-50 text-red-600 p-4 rounded-2xl flex items-center gap-3 text-sm font-medium animate-fade-in">
+            <div className="bg-red-50 text-red-600 p-4 rounded-2xl flex items-center gap-3 text-sm font-medium animate-fade-in border border-red-100">
               <AlertCircle size={18} />
               {error}
             </div>
           )}
 
           <div className="space-y-2">
-            <label htmlFor="name" className="text-xs font-black uppercase tracking-widest text-gray-400 ml-1">Name</label>
+            <label htmlFor="name" className="text-[10px] font-black uppercase tracking-widest text-[#8c6b4f] ml-1 flex items-center gap-1.5">
+              <User size={12} /> Name
+            </label>
             <input
               id="name"
               {...register('name', { required: 'Name is required', minLength: { value: 2, message: 'Name must be at least 2 characters' } })}
               className={clsx(
-                "w-full bg-gray-50 border-2 p-4 rounded-2xl outline-none transition-all font-bold text-gray-700",
-                errors.name ? "border-red-200 bg-red-50 focus:border-red-400" : "border-transparent focus:bg-white focus:border-primary/20"
+                "w-full bg-[#fdfcf8] border-2 p-4 rounded-2xl outline-none transition-all font-bold text-[#1b3115]",
+                errors.name ? "border-red-200 bg-red-50 focus:border-red-400" : "border-gray-100 focus:bg-white focus:border-[#2d4a22]/20"
               )}
               placeholder="Your Name"
             />
@@ -101,7 +109,9 @@ export default function ContactForm() {
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="email" className="text-xs font-black uppercase tracking-widest text-gray-400 ml-1">Email</label>
+            <label htmlFor="email" className="text-[10px] font-black uppercase tracking-widest text-[#8c6b4f] ml-1 flex items-center gap-1.5">
+              <Mail size={12} /> Email
+            </label>
             <input
               id="email"
               type="email"
@@ -110,8 +120,8 @@ export default function ContactForm() {
                 pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: 'Invalid email address' } 
               })}
               className={clsx(
-                "w-full bg-gray-50 border-2 p-4 rounded-2xl outline-none transition-all font-bold text-gray-700",
-                errors.email ? "border-red-200 bg-red-50 focus:border-red-400" : "border-transparent focus:bg-white focus:border-primary/20"
+                "w-full bg-[#fdfcf8] border-2 p-4 rounded-2xl outline-none transition-all font-bold text-[#1b3115]",
+                errors.email ? "border-red-200 bg-red-50 focus:border-red-400" : "border-gray-100 focus:bg-white focus:border-[#2d4a22]/20"
               )}
               placeholder="john@example.com"
             />
@@ -119,7 +129,9 @@ export default function ContactForm() {
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="phone" className="text-xs font-black uppercase tracking-widest text-gray-400 ml-1">Contact Number</label>
+            <label htmlFor="phone" className="text-[10px] font-black uppercase tracking-widest text-[#8c6b4f] ml-1 flex items-center gap-1.5">
+              <Phone size={12} /> Contact Number
+            </label>
             <input
               id="phone"
               type="tel"
@@ -128,8 +140,8 @@ export default function ContactForm() {
                 minLength: { value: 10, message: 'Phone number must be at least 10 digits' }
               })}
               className={clsx(
-                "w-full bg-gray-50 border-2 p-4 rounded-2xl outline-none transition-all font-bold text-gray-700",
-                errors.phone ? "border-red-200 bg-red-50 focus:border-red-400" : "border-transparent focus:bg-white focus:border-primary/20"
+                "w-full bg-[#fdfcf8] border-2 p-4 rounded-2xl outline-none transition-all font-bold text-[#1b3115]",
+                errors.phone ? "border-red-200 bg-red-50 focus:border-red-400" : "border-gray-100 focus:bg-white focus:border-[#2d4a22]/20"
               )}
               placeholder="+92 300 1234567"
             />
@@ -138,8 +150,10 @@ export default function ContactForm() {
 
           <div className="space-y-2">
             <div className="flex justify-between items-center ml-1">
-              <label htmlFor="message" className="text-xs font-black uppercase tracking-widest text-gray-400">Message</label>
-              <span className={clsx("text-xs font-bold", messageLength > maxChars ? "text-red-500" : "text-gray-400")}>
+              <label htmlFor="message" className="text-[10px] font-black uppercase tracking-widest text-[#8c6b4f] flex items-center gap-1.5">
+                <MessageSquare size={12} /> Message
+              </label>
+              <span className={clsx("text-[10px] font-bold", messageLength > maxChars ? "text-red-500" : "text-[#8c6b4f]/50")}>
                 {messageLength}/{maxChars}
               </span>
             </div>
@@ -153,8 +167,8 @@ export default function ContactForm() {
                 maxLength: { value: maxChars, message: `Message cannot exceed ${maxChars} characters` }
               })}
               className={clsx(
-                "w-full bg-gray-50 border-2 p-4 rounded-2xl outline-none transition-all font-bold text-gray-700 resize-none",
-                errors.message ? "border-red-200 bg-red-50 focus:border-red-400" : "border-transparent focus:bg-white focus:border-primary/20"
+                "w-full bg-[#fdfcf8] border-2 p-4 rounded-2xl outline-none transition-all font-bold text-[#1b3115] resize-none",
+                errors.message ? "border-red-200 bg-red-50 focus:border-red-400" : "border-gray-100 focus:bg-white focus:border-[#2d4a22]/20"
               )}
               placeholder="How can we help you?"
             />
@@ -164,7 +178,7 @@ export default function ContactForm() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-primary text-white py-4 rounded-2xl font-black text-sm uppercase tracking-wider hover:bg-primary-dark transition-all disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:-translate-y-1"
+            className="w-full bg-[#2d4a22] text-white py-4 rounded-2xl font-black text-sm uppercase tracking-wider hover:bg-[#1b3115] transition-all disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-[#2d4a22]/20 hover:shadow-[#2d4a22]/40 hover:-translate-y-1"
           >
             {isSubmitting ? (
               <>

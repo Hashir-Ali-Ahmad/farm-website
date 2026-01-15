@@ -137,11 +137,18 @@ export default function AboutPage() {
         </div>
 
         {/* Scroll indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 animate-fade-in" style={{ animationDelay: '1000ms', animationFillMode: 'both' }}>
+        <div className="absolute bottom-16 sm:bottom-20 left-1/2 -translate-x-1/2 z-10 animate-fade-in" style={{ animationDelay: '1000ms', animationFillMode: 'both' }}>
           <div className="flex flex-col items-center gap-2 text-white/50">
             <span className="text-xs font-medium uppercase tracking-widest">Discover</span>
             <div className="scroll-indicator" />
           </div>
+        </div>
+
+        {/* Bottom Wave */}
+        <div className="absolute -bottom-px left-0 right-0 z-10">
+          <svg viewBox="0 0 1440 80" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-12 sm:h-16 lg:h-20">
+            <path d="M0 80L60 70C120 60 240 40 360 30C480 20 600 20 720 25C840 30 960 40 1080 45C1200 50 1320 50 1380 50L1440 50V80H0Z" fill="#f9fafb"/>
+          </svg>
         </div>
       </section>
 

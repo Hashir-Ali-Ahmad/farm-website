@@ -99,7 +99,7 @@ export default function HeroSection() {
 
         {/* Trust badges */}
         <div 
-          className="flex flex-wrap justify-center gap-8 mt-16 animate-fade-in-up"
+          className="flex flex-wrap justify-center gap-8 mt-16 mb-8 animate-fade-in-up"
           style={{ animationDelay: '1200ms', animationFillMode: 'both' }}
         >
           {[
@@ -115,12 +115,11 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Scroll Indicator */}
-      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 animate-fade-in" style={{ animationDelay: '1500ms', animationFillMode: 'both' }}>
-        <div className="flex flex-col items-center gap-2 text-white/50">
-          <div className="scroll-indicator" />
-          <span className="text-xs font-medium uppercase tracking-widest">Scroll</span>
-        </div>
+      {/* Bottom Wave */}
+      <div className="absolute -bottom-px left-0 right-0 z-10">
+        <svg viewBox="0 0 1440 80" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-12 sm:h-16 lg:h-20">
+          <path d="M0 80L60 70C120 60 240 40 360 30C480 20 600 20 720 25C840 30 960 40 1080 45C1200 50 1320 50 1380 50L1440 50V80H0Z" fill="white"/>
+        </svg>
       </div>
     </section>
   );
