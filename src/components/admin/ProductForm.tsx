@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import CustomSelect from '@/components/ui/CustomSelect';
 import { Product } from '@/types';
+import { Package, Tag, DollarSign, Scale, FileText, Image } from 'lucide-react';
 
 interface ProductFormProps {
   product: Product | null;
@@ -32,7 +33,7 @@ export default function ProductForm({ product, onClose, onSuccess }: ProductForm
     else alert('Processing error.');
   };
 
-  const labelClass = "text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 block ml-1";
+  const labelClass = "text-[10px] font-black text-[#8c6b4f] uppercase tracking-widest mb-2 flex items-center gap-1.5 ml-1";
   
   const categories = [
     { label: 'Poultry', value: 'poultry' },
@@ -52,19 +53,20 @@ export default function ProductForm({ product, onClose, onSuccess }: ProductForm
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div>
-        <label className={labelClass}>Product Identity</label>
+        <label className={labelClass}><Package size={12} /> Product Name</label>
         <input 
           type="text" 
-          className="w-full bg-gray-50 border-2 border-gray-50 p-4 rounded-2xl focus:bg-white focus:border-primary/20 outline-none transition-all text-sm font-bold" 
+          className="w-full bg-[#fdfcf8] border-2 border-gray-100 p-4 rounded-2xl focus:bg-white focus:border-[#2d4a22]/20 outline-none transition-all text-sm font-bold" 
           value={data.name} 
           onChange={e=>setData({...data, name: e.target.value})} 
+          placeholder="e.g. Organic Free-Range Eggs"
           required 
         />
       </div>
       
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div>
-          <label className={labelClass}>Category</label>
+          <label className={labelClass}><Tag size={12} /> Category</label>
           <CustomSelect 
             value={data.category} 
             options={categories} 
@@ -72,7 +74,7 @@ export default function ProductForm({ product, onClose, onSuccess }: ProductForm
           />
         </div>
         <div>
-          <label className={labelClass}>Unit</label>
+          <label className={labelClass}><Scale size={12} /> Unit</label>
           <CustomSelect 
             value={data.unit} 
             options={units} 
@@ -83,12 +85,13 @@ export default function ProductForm({ product, onClose, onSuccess }: ProductForm
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div>
-          <label className={labelClass}>Price (PKR)</label>
+          <label className={labelClass}><DollarSign size={12} /> Price (PKR)</label>
           <input 
             type="number" 
-            className="w-full bg-gray-50 border-2 border-gray-50 p-4 rounded-2xl focus:bg-white focus:border-primary/20 outline-none transition-all text-sm font-bold" 
+            className="w-full bg-[#fdfcf8] border-2 border-gray-100 p-4 rounded-2xl focus:bg-white focus:border-[#2d4a22]/20 outline-none transition-all text-sm font-bold" 
             value={data.price} 
             onChange={e=>setData({...data, price: e.target.value})} 
+            placeholder="0"
             required 
           />
         </div>
@@ -96,37 +99,51 @@ export default function ProductForm({ product, onClose, onSuccess }: ProductForm
           <label className={labelClass}>MOQ</label>
           <input 
             type="number" 
-            className="w-full bg-gray-50 border-2 border-gray-50 p-4 rounded-2xl focus:bg-white focus:border-primary/20 outline-none transition-all text-sm font-bold" 
+            className="w-full bg-[#fdfcf8] border-2 border-gray-100 p-4 rounded-2xl focus:bg-white focus:border-[#2d4a22]/20 outline-none transition-all text-sm font-bold" 
             value={data.moq} 
             onChange={e=>setData({...data, moq: e.target.value})} 
+            placeholder="1"
             required 
           />
         </div>
       </div>
 
       <div>
-        <label className={labelClass}>Description</label>
+        <label className={labelClass}><FileText size={12} /> Description</label>
         <textarea 
-          className="w-full bg-gray-50 border-2 border-gray-50 p-4 rounded-2xl focus:bg-white focus:border-primary/20 outline-none transition-all text-sm font-bold" 
-          rows={2} 
+          className="w-full bg-[#fdfcf8] border-2 border-gray-100 p-4 rounded-2xl focus:bg-white focus:border-[#2d4a22]/20 outline-none transition-all text-sm font-bold resize-none" 
+          rows={3} 
           value={data.description} 
           onChange={e=>setData({...data, description: e.target.value})} 
+          placeholder="Describe your product..."
         />
       </div>
 
       <div>
-        <label className={labelClass}>Image URL</label>
+        <label className={labelClass}><Image size={12} /> Image URL</label>
         <input 
           type="text" 
-          className="w-full bg-gray-50 border-2 border-gray-50 p-4 rounded-2xl focus:bg-white focus:border-primary/20 outline-none transition-all text-sm font-bold" 
+          className="w-full bg-[#fdfcf8] border-2 border-gray-100 p-4 rounded-2xl focus:bg-white focus:border-[#2d4a22]/20 outline-none transition-all text-sm font-bold" 
           value={data.image} 
           onChange={e=>setData({...data, image: e.target.value})} 
+          placeholder="https://..."
         />
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4 pt-4">
-        <button type="button" onClick={onClose} className="flex-1 bg-gray-50 text-gray-500 py-4 rounded-3xl font-black text-sm">Cancel</button>
-        <button type="submit" className="flex-[2] bg-primary text-white py-4 rounded-3xl font-black text-sm shadow-xl shadow-primary/30">Confirm {product ? 'Update' : 'Addition'}</button>
+        <button 
+          type="button" 
+          onClick={onClose} 
+          className="flex-1 bg-gray-100 text-gray-500 py-4 rounded-3xl font-black text-sm hover:bg-gray-200 transition-colors"
+        >
+          Cancel
+        </button>
+        <button 
+          type="submit" 
+          className="flex-[2] bg-[#2d4a22] text-white py-4 rounded-3xl font-black text-sm shadow-xl shadow-[#2d4a22]/30 hover:bg-[#1b3115] transition-all"
+        >
+          {product ? 'Update Product' : 'Add Product'}
+        </button>
       </div>
     </form>
   );

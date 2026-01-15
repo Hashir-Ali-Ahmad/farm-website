@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import CustomSelect from '@/components/ui/CustomSelect';
+import { User, Mail, Shield } from 'lucide-react';
 
 interface UserFormProps {
   onClose: () => void;
@@ -40,7 +41,7 @@ export default function UserForm({ onClose, onSuccess, currentUserRole }: UserFo
     }
   };
 
-  const labelClass = "text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 block ml-1";
+  const labelClass = "text-[10px] font-black text-[#8c6b4f] uppercase tracking-widest mb-2 flex items-center gap-1.5 ml-1";
   
   const roles = [
     { label: 'Retail Customer', value: 'RETAIL' },
@@ -52,10 +53,10 @@ export default function UserForm({ onClose, onSuccess, currentUserRole }: UserFo
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div>
-        <label className={labelClass}>Full Name</label>
+        <label className={labelClass}><User size={12} /> Full Name</label>
         <input 
           type="text" 
-          className="w-full bg-gray-50 border-2 border-gray-50 p-4 rounded-2xl focus:bg-white focus:border-primary/20 outline-none transition-all text-sm font-bold" 
+          className="w-full bg-[#fdfcf8] border-2 border-gray-100 p-4 rounded-2xl focus:bg-white focus:border-[#2d4a22]/20 outline-none transition-all text-sm font-bold" 
           value={data.name} 
           onChange={e=>setData({...data, name: e.target.value})} 
           required 
@@ -64,10 +65,10 @@ export default function UserForm({ onClose, onSuccess, currentUserRole }: UserFo
       </div>
       
       <div>
-        <label className={labelClass}>Email Address</label>
+        <label className={labelClass}><Mail size={12} /> Email Address</label>
         <input 
           type="email" 
-          className="w-full bg-gray-50 border-2 border-gray-50 p-4 rounded-2xl focus:bg-white focus:border-primary/20 outline-none transition-all text-sm font-bold" 
+          className="w-full bg-[#fdfcf8] border-2 border-gray-100 p-4 rounded-2xl focus:bg-white focus:border-[#2d4a22]/20 outline-none transition-all text-sm font-bold" 
           value={data.email} 
           onChange={e=>setData({...data, email: e.target.value})} 
           required 
@@ -76,7 +77,7 @@ export default function UserForm({ onClose, onSuccess, currentUserRole }: UserFo
       </div>
 
       <div>
-        <label className={labelClass}>Role</label>
+        <label className={labelClass}><Shield size={12} /> Role</label>
         <CustomSelect 
           value={data.role} 
           options={roles} 
@@ -85,8 +86,18 @@ export default function UserForm({ onClose, onSuccess, currentUserRole }: UserFo
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4 pt-4">
-        <button type="button" onClick={onClose} className="flex-1 bg-gray-50 text-gray-500 py-4 rounded-3xl font-black text-sm">Cancel</button>
-        <button type="submit" disabled={loading} className="flex-[2] bg-primary text-white py-4 rounded-3xl font-black text-sm shadow-xl shadow-primary/30 disabled:opacity-70">
+        <button 
+          type="button" 
+          onClick={onClose} 
+          className="flex-1 bg-gray-100 text-gray-500 py-4 rounded-3xl font-black text-sm hover:bg-gray-200 transition-colors"
+        >
+          Cancel
+        </button>
+        <button 
+          type="submit" 
+          disabled={loading} 
+          className="flex-[2] bg-[#2d4a22] text-white py-4 rounded-3xl font-black text-sm shadow-xl shadow-[#2d4a22]/30 hover:bg-[#1b3115] transition-all disabled:opacity-70"
+        >
           {loading ? 'Creating...' : 'Create User'}
         </button>
       </div>

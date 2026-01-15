@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { Product } from '@/types';
+import { ShoppingCart, Package, MessageSquare, DollarSign, TrendingUp } from 'lucide-react';
+import { formatCurrency } from '@/lib/format';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import OrdersTab from './OrdersTab';
@@ -13,6 +15,14 @@ import UsersTab from './UsersTab';
 import FinanceTab from './FinanceTab';
 
 let socket: Socket;
+
+interface QuickStat {
+  label: string;
+  value: string | number;
+  icon: React.ElementType;
+  color: string;
+  bgColor: string;
+}
 
 export default function AdminDashboardClient() {
   const [orders, setOrders] = useState<any[]>([]);
@@ -158,8 +168,44 @@ export default function AdminDashboardClient() {
     }
   };
 
+  // Calculate quick stats
+  const totalRevenue = orders.reduce((sum, o) => sum + (o.amountPaid || 0), 0);
+  const pendingOrders = orders.filter(o => o.status === 'PENDING' || o.status === 'PROCESSING').length;
+  const unreadMessages = messages.length;
+
+  const quickStats: QuickStat[] = [
+    { 
+      label: 'Total Orders', 
+      value: orders.length, 
+      icon: ShoppingCart,
+      color: 'text-[#2d4a22]',
+      bgColor: 'bg-[#2d4a22]/10'
+    },
+    { 
+      label: 'Revenue', 
+      value: formatCurrency(totalRevenue), 
+      icon: DollarSign,
+      color: 'text-green-600',
+      bgColor: 'bg-green-50'
+    },
+    { 
+      label: 'Products', 
+      value: products.length, 
+      icon: Package,
+      color: 'text-[#8c6b4f]',
+      bgColor: 'bg-[#8c6b4f]/10'
+    },
+    { 
+      label: 'Messages', 
+      value: unreadMessages, 
+      icon: MessageSquare,
+      color: 'text-blue-600',
+      bgColor: 'bg-blue-50'
+    },
+  ];
+
   return (
-    <div className="flex h-screen bg-gray-50 overflow-hidden font-sans">
+    <div className="flex h-screen bg-[#fdfcf8] overflow-hidden font-sans">
       <Sidebar 
         isOpen={isSidebarOpen} 
         onClose={() => setIsSidebarOpen(false)} 
@@ -174,7 +220,32 @@ export default function AdminDashboardClient() {
         />
 
         <main className="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth [scrollbar-gutter:stable]">
-          <div className="max-w-7xl mx-auto space-y-8">
+          <div className="max-w-7xl mx-auto space-y-6">
+            {/* Quick Stats - Only show on orders tab */}
+            {activeTab === 'orders' && (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-fade-in-up">
+                {quickStats.map((stat, index) => {
+                  const Icon = stat.icon;
+                  return (
+                    <div 
+                      key={stat.label}
+                      className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 group"
+                      style={{ animationDelay: `${index * 100}ms` }}
+                    >
+                      <div className="flex items-start justify-between mb-3">
+                        <div className={`p-3 rounded-2xl ${stat.bgColor} ${stat.color} group-hover:scale-110 transition-transform duration-300`}>
+                          <Icon size={20} />
+                        </div>
+                        <TrendingUp size={16} className="text-green-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </div>
+                      <p className="text-2xl font-black text-gray-900 mb-1">{stat.value}</p>
+                      <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">{stat.label}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
             {activeTab === 'orders' && (
               <OrdersTab 
                 orders={orders} 

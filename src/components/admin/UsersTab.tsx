@@ -1,12 +1,11 @@
 import { useState, useMemo } from 'react';
-import { Plus, User as UserIcon, Shield, Mail, X, Search, Filter, MoreVertical, Ban, Trash2, CheckCircle, Eye, Lock } from 'lucide-react';
+import { Plus, User as UserIcon, Shield, Mail, X, Search, Ban, Trash2, CheckCircle, Eye, Lock, Users } from 'lucide-react';
 import UserForm from './UserForm';
 import { Skeleton } from '@/components/ui/Skeleton';
 import CustomSelect from '@/components/ui/CustomSelect';
 import clsx from 'clsx';
 import { useSession } from 'next-auth/react';
 
-// Extended User type for Admin
 interface AdminUser {
   _id: string;
   name: string;
@@ -34,8 +33,6 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
 
   const getUserStatus = (user: AdminUser) => user.status || 'ACTIVE';
 
-  // Check if the current admin can edit this user
-  // Owners can edit everyone. Admins cannot edit other Admins or Owners.
   const canEditUser = (targetUser: AdminUser) => {
     if (currentUserRole === 'OWNER') return true;
     if (targetUser.role === 'ADMIN' || targetUser.role === 'OWNER') return false;
@@ -62,13 +59,11 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
     });
     if (res.ok) {
       onRefresh();
-      // Optimistic update handled by socket, but we also update local state just in case
       if (selectedUser?._id === userId) {
         setSelectedUser(prev => prev ? { ...prev, ...updates } : null);
       }
     } else {
       const errorData = await res.json();
-      console.error('Update failed', errorData);
       alert(`Failed to update user: ${errorData.error || 'Unknown error'}`);
     }
   };
@@ -82,8 +77,16 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
       setSelectedUser(null);
     } else {
       const errorData = await res.json();
-      console.error('Delete failed', errorData);
       alert(`Failed to delete user: ${errorData.error || 'Unknown error'}`);
+    }
+  };
+
+  const getRoleBadgeStyles = (role: string) => {
+    switch(role) {
+      case 'OWNER': return 'bg-gradient-to-r from-amber-100 to-yellow-100 text-amber-700 border-amber-200';
+      case 'ADMIN': return 'bg-gradient-to-r from-purple-100 to-indigo-100 text-purple-700 border-purple-200';
+      case 'WHOLESALE': return 'bg-gradient-to-r from-[#2d4a22]/10 to-[#4f7742]/10 text-[#2d4a22] border-[#2d4a22]/20';
+      default: return 'bg-gradient-to-r from-[#8c6b4f]/10 to-[#a68466]/10 text-[#8c6b4f] border-[#8c6b4f]/20';
     }
   };
 
@@ -91,12 +94,15 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
          <div>
-           <h2 className="text-2xl font-black text-gray-900 tracking-tight">Community Management</h2>
-           <p className="text-sm font-bold text-gray-400">
+           <h2 className="text-2xl font-black text-[#1b3115] tracking-tight">User Management</h2>
+           <p className="text-sm font-bold text-[#8c6b4f]">
              {isLoading ? <Skeleton className="h-5 w-32" /> : `${filteredUsers.length} Users found`}
            </p>
          </div>
-         <button onClick={() => setIsFormOpen(true)} className="bg-primary text-white px-6 py-3 rounded-2xl font-black text-sm hover:shadow-xl hover:shadow-primary/20 transition-all flex items-center gap-2 self-start">
+         <button 
+           onClick={() => setIsFormOpen(true)} 
+           className="bg-[#2d4a22] text-white px-6 py-3 rounded-2xl font-black text-sm hover:bg-[#1b3115] hover:shadow-xl hover:shadow-[#2d4a22]/20 transition-all flex items-center gap-2 self-start"
+         >
            <Plus size={20}/> Create User
          </button>
       </div>
@@ -104,11 +110,11 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
       {/* Filters & Search */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="md:col-span-2 relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8c6b4f]" size={18} />
           <input 
             type="text" 
             placeholder="Search by name or email..." 
-            className="w-full bg-white border border-gray-100 p-4 pl-12 rounded-2xl outline-none focus:border-primary/30 transition-all font-bold text-sm"
+            className="w-full bg-white border border-gray-100 p-4 pl-12 rounded-2xl outline-none focus:border-[#2d4a22]/30 focus:ring-2 focus:ring-[#2d4a22]/10 transition-all font-bold text-sm"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -135,10 +141,11 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
         />
       </div>
 
+      {/* Users Table */}
       <div className="bg-white rounded-[32px] shadow-sm border border-gray-100 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left min-w-[800px]">
-            <thead className="bg-gray-50/50 text-gray-400 font-black text-[10px] uppercase tracking-widest border-b">
+            <thead className="bg-[#2d4a22]/5 text-[#2d4a22]/70 font-black text-[10px] uppercase tracking-widest border-b border-[#2d4a22]/10">
               <tr>
                 <th className="px-8 py-5">User</th>
                 <th className="px-8 py-5">Role</th>
@@ -169,54 +176,47 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
               ) : filteredUsers.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-8 py-12 text-center">
-                    <div className="flex flex-col items-center text-gray-400">
-                      <Search size={48} className="mb-4 opacity-20" />
-                      <p className="font-bold">No users found matching your criteria</p>
-                    </div>
+                    <Users size={48} className="mx-auto text-gray-200 mb-4" />
+                    <p className="font-bold text-gray-400">No users found matching your criteria</p>
                   </td>
                 </tr>
               ) : (
                 filteredUsers.map((user) => {
                   const status = getUserStatus(user);
                   return (
-                    <tr key={user._id} className={clsx("hover:bg-gray-50/30 transition-colors", status === 'BANNED' && "opacity-60")}>
+                    <tr key={user._id} className={clsx("hover:bg-[#fdfcf8] transition-colors", status === 'BANNED' && "opacity-60")}>
                       <td className="px-8 py-5">
                         <div className="flex items-center gap-4">
-                          <div className="h-10 w-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 shrink-0 overflow-hidden">
+                          <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[#2d4a22]/10 to-[#8c6b4f]/10 flex items-center justify-center text-[#2d4a22] shrink-0 overflow-hidden">
                             {user.image ? <img src={user.image} alt={user.name} className="h-full w-full object-cover" /> : <UserIcon size={20} />}
                           </div>
                           <div>
                             <p className="font-bold text-gray-900 text-sm">{user.name || 'Unnamed'}</p>
-                            <p className="text-xs text-gray-500 font-medium">{user.email}</p>
+                            <p className="text-xs text-[#8c6b4f] font-medium">{user.email}</p>
                           </div>
                         </div>
                       </td>
                       <td className="px-8 py-5">
-                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                          user.role === 'OWNER' ? 'bg-amber-100 text-amber-700' :
-                          user.role === 'ADMIN' ? 'bg-purple-100 text-purple-700' : 
-                          user.role === 'WHOLESALE' ? 'bg-blue-100 text-blue-700' : 
-                          'bg-green-100 text-green-700'
-                        }`}>
+                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border ${getRoleBadgeStyles(user.role)}`}>
                           <Shield size={12} />
                           {user.role}
                         </span>
                       </td>
                       <td className="px-8 py-5">
                         <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                          status === 'ACTIVE' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                          status === 'ACTIVE' ? 'bg-[#2d4a22]/10 text-[#2d4a22]' : 'bg-red-100 text-red-700'
                         }`}>
                           {status === 'ACTIVE' ? <CheckCircle size={12} /> : <Ban size={12} />}
                           {status}
                         </span>
                       </td>
-                      <td className="px-8 py-5 text-sm font-bold text-gray-500">
+                      <td className="px-8 py-5 text-sm font-bold text-[#8c6b4f]">
                         {new Date(user.createdAt).toLocaleDateString()}
                       </td>
                       <td className="px-8 py-5 text-right">
                         <button 
                           onClick={() => setSelectedUser(user)}
-                          className="p-2.5 bg-gray-50 text-gray-400 hover:text-primary hover:bg-primary/10 rounded-xl transition-all relative"
+                          className="p-2.5 bg-[#fdfcf8] text-[#8c6b4f] hover:text-[#2d4a22] hover:bg-[#2d4a22]/10 rounded-xl transition-all relative"
                         >
                           {!canEditUser(user) && <Lock size={12} className="absolute -top-1 -right-1 text-gray-400" />}
                           <Eye size={18} />
@@ -233,34 +233,34 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
 
       {/* User Management Modal */}
       {selectedUser && (
-        <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-[#1b3115]/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
           <div className="bg-white rounded-[40px] w-full max-w-xl shadow-2xl relative animate-in fade-in zoom-in duration-300 overflow-hidden flex flex-col">
-            <div className="p-8 md:p-12 pb-4 flex items-center justify-between">
-               <h3 className="text-3xl font-black text-gray-900 tracking-tight">User Details</h3>
-               <button onClick={() => setSelectedUser(null)} className="text-gray-400 hover:text-gray-900 bg-gray-50 p-2 rounded-full"><X size={24}/></button>
+            <div className="p-8 md:p-12 pb-4 flex items-center justify-between bg-gradient-to-r from-[#2d4a22]/5 to-transparent border-b border-gray-100">
+               <h3 className="text-3xl font-black text-[#1b3115] tracking-tight">User Details</h3>
+               <button onClick={() => setSelectedUser(null)} className="text-gray-400 hover:text-[#1b3115] bg-gray-100 hover:bg-gray-200 p-2 rounded-full transition-colors"><X size={24}/></button>
             </div>
             
-            <div className="flex-1 overflow-y-auto p-8 md:p-12 pt-4 space-y-8">
+            <div className="flex-1 overflow-y-auto p-8 md:p-12 pt-6 space-y-8">
               {!canEditUser(selectedUser) && (
-                <div className="bg-yellow-50 text-yellow-800 p-4 rounded-2xl text-sm font-bold flex items-center gap-2">
+                <div className="bg-[#8c6b4f]/10 text-[#8c6b4f] p-4 rounded-2xl text-sm font-bold flex items-center gap-2 border border-[#8c6b4f]/20">
                   <Lock size={18} />
                   <span>Admin accounts cannot be modified here for security.</span>
                 </div>
               )}
 
               <div className="flex items-center gap-6">
-                <div className="h-24 w-24 rounded-[32px] bg-gray-100 flex items-center justify-center text-gray-400 overflow-hidden shadow-inner">
+                <div className="h-24 w-24 rounded-[32px] bg-gradient-to-br from-[#2d4a22]/10 to-[#8c6b4f]/10 flex items-center justify-center text-[#2d4a22] overflow-hidden shadow-inner border border-gray-100">
                   {selectedUser.image ? <img src={selectedUser.image} alt={selectedUser.name} className="h-full w-full object-cover" /> : <UserIcon size={48} />}
                 </div>
                 <div>
-                  <h4 className="text-2xl font-black text-gray-900">{selectedUser.name || 'Unnamed User'}</h4>
-                  <p className="text-gray-500 font-bold flex items-center gap-2"><Mail size={16}/> {selectedUser.email}</p>
+                  <h4 className="text-2xl font-black text-[#1b3115]">{selectedUser.name || 'Unnamed User'}</h4>
+                  <p className="text-[#8c6b4f] font-bold flex items-center gap-2"><Mail size={16}/> {selectedUser.email}</p>
                 </div>
               </div>
 
               <div className={clsx("grid grid-cols-2 gap-6", !canEditUser(selectedUser) && "opacity-50 pointer-events-none")}>
                 <div className="space-y-3">
-                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Account Role</label>
+                  <label className="text-[10px] font-black text-[#8c6b4f] uppercase tracking-widest ml-1">Account Role</label>
                   <CustomSelect 
                     value={selectedUser.role} 
                     options={[
@@ -273,7 +273,7 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
                   />
                 </div>
                 <div className="space-y-3">
-                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Account Status</label>
+                  <label className="text-[10px] font-black text-[#8c6b4f] uppercase tracking-widest ml-1">Account Status</label>
                   <div className="flex gap-2">
                     <button 
                       onClick={() => handleUpdateUser(selectedUser._id, { status: 'ACTIVE' })}
@@ -282,7 +282,7 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
                         "flex-1 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2",
                         selectedUser.role === 'OWNER' ? "opacity-50 cursor-not-allowed bg-gray-50 text-gray-400" :
                         getUserStatus(selectedUser) === 'ACTIVE' 
-                          ? "bg-green-600 text-white shadow-lg shadow-green-200 ring-4 ring-green-100" 
+                          ? "bg-[#2d4a22] text-white shadow-lg shadow-[#2d4a22]/20 ring-4 ring-[#2d4a22]/10" 
                           : "bg-gray-50 text-gray-400 hover:bg-gray-100"
                       )}
                     >
@@ -307,14 +307,14 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
                 </div>
               </div>
 
-              <div className={clsx("bg-gray-50 p-6 rounded-3xl space-y-4", !canEditUser(selectedUser) && "opacity-50 pointer-events-none")}>
-                <h5 className="font-black text-gray-900 text-sm uppercase tracking-widest">Danger Zone</h5>
+              <div className={clsx("bg-red-50/50 p-6 rounded-3xl space-y-4 border border-red-100", !canEditUser(selectedUser) && "opacity-50 pointer-events-none")}>
+                <h5 className="font-black text-red-600 text-sm uppercase tracking-widest">Danger Zone</h5>
                 <p className="text-xs text-gray-500 font-bold leading-relaxed">Deleting this account will permanently remove all associated data. This action cannot be undone.</p>
                 <button 
                   onClick={() => handleDeleteUser(selectedUser._id)}
                   disabled={selectedUser.role === 'OWNER' || currentUserRole !== 'OWNER'}
                   className={clsx(
-                    "w-full bg-white text-red-600 border-2 border-red-50 py-4 rounded-2xl font-black text-sm transition-all flex items-center justify-center gap-2",
+                    "w-full bg-white text-red-600 border-2 border-red-100 py-4 rounded-2xl font-black text-sm transition-all flex items-center justify-center gap-2",
                     (selectedUser.role === 'OWNER' || currentUserRole !== 'OWNER')
                       ? "opacity-50 cursor-not-allowed" 
                       : "hover:bg-red-600 hover:text-white hover:border-red-600"
@@ -328,14 +328,16 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
         </div>
       )}
 
+      {/* Create User Form Modal */}
       {isFormOpen && (
-        <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-[#1b3115]/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
           <div className="bg-white rounded-[40px] w-full max-w-lg shadow-2xl relative animate-in fade-in zoom-in duration-300 max-h-[95vh] flex flex-col overflow-hidden">
-            <div className="p-8 md:p-12 pt-4 flex-none relative z-10 bg-white">
-              <button onClick={() => setIsFormOpen(false)} className="absolute top-8 right-8 text-gray-400 hover:text-gray-900 bg-gray-50 p-2 rounded-full"><X size={24}/></button>
-              <h3 className="text-3xl font-black text-gray-900 tracking-tight">Create New User</h3>
+            <div className="p-8 md:p-12 pt-8 flex-none relative z-10 bg-gradient-to-r from-[#2d4a22]/5 to-transparent border-b border-gray-100">
+              <button onClick={() => setIsFormOpen(false)} className="absolute top-8 right-8 text-gray-400 hover:text-[#1b3115] bg-gray-100 hover:bg-gray-200 p-2 rounded-full transition-colors"><X size={24}/></button>
+              <h3 className="text-3xl font-black text-[#1b3115] tracking-tight">Create New User</h3>
+              <p className="text-sm font-bold text-[#8c6b4f] mt-1">Fill in the user details</p>
             </div>
-            <div className="flex-1 overflow-y-auto p-8 md:p-12 pt-4">
+            <div className="flex-1 overflow-y-auto p-8 md:p-12 pt-6">
               <UserForm 
                 onClose={() => setIsFormOpen(false)} 
                 onSuccess={() => { setIsFormOpen(false); onRefresh(); }} 

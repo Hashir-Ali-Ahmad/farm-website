@@ -1,4 +1,6 @@
-import { LayoutDashboard, ShoppingCart, Package, MessageSquare, Users, X, DollarSign, ExternalLink } from 'lucide-react';
+'use client';
+
+import { LayoutDashboard, ShoppingCart, Package, MessageSquare, Users, X, DollarSign, ExternalLink, Leaf } from 'lucide-react';
 import clsx from 'clsx';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
@@ -25,20 +27,35 @@ export default function Sidebar({ isOpen, onClose, activeTab, onTabChange }: Sid
 
   return (
     <aside className={clsx(
-      "fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-100 transform transition-transform duration-300 ease-in-out md:relative md:translate-x-0",
+      "fixed inset-y-0 left-0 z-50 w-72 transform transition-all duration-500 ease-out md:relative md:translate-x-0",
+      "bg-gradient-to-b from-[#1b3115] via-[#1f3a18] to-[#162a11]",
       isOpen ? "translate-x-0" : "-translate-x-full"
     )}>
-      <div className="h-full flex flex-col">
-        <div className="p-8 flex items-center justify-between">
-              <span 
-                className="font-extrabold text-2xl tracking-tight transition-colors duration-300">
-                Farm<span style={{ color: '#8c6b4f' }}>Admin</span>
-              </span>         
-          <button onClick={onClose} className="md:hidden text-gray-400 hover:text-gray-900"><X size={24}/></button>
+      {/* Decorative gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-transparent pointer-events-none" />
+      
+      <div className="h-full flex flex-col relative z-10">
+        {/* Logo Section */}
+        <div className="p-6 flex items-center justify-between">
+          <Link href="/admin" className="flex items-center gap-3 group">
+            <div className="p-2.5 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+              <Leaf size={24} className="text-white" />
+            </div>
+            <div className="flex flex-col">
+              <span className="font-extrabold text-xl tracking-tight text-white">
+                Farm<span className="text-[#a68466]">Admin</span>
+              </span>
+              <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">Control Panel</span>
+            </div>
+          </Link>
+          <button onClick={onClose} className="md:hidden p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-xl transition-all">
+            <X size={20}/>
+          </button>
         </div>
 
-        <nav className="flex-1 px-4 space-y-2 overflow-y-auto">
-          {navItems.map((item) => {
+        {/* Navigation */}
+        <nav className="flex-1 px-4 space-y-1.5 overflow-y-auto py-4">
+          {navItems.map((item, index) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
@@ -46,40 +63,72 @@ export default function Sidebar({ isOpen, onClose, activeTab, onTabChange }: Sid
                 key={item.id}
                 onClick={() => { onTabChange(item.id); onClose(); }}
                 className={clsx(
-                  "w-full flex items-center gap-4 px-6 py-4 rounded-2xl text-sm font-bold transition-all duration-200 group",
+                  "w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl text-sm font-bold transition-all duration-300 group relative overflow-hidden",
                   isActive 
-                    ? "bg-primary text-white shadow-xl shadow-primary/20" 
-                    : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+                    ? "bg-white text-[#1b3115] shadow-lg shadow-black/20" 
+                    : "text-white/70 hover:text-white hover:bg-white/10"
                 )}
+                style={{ 
+                  animationDelay: `${index * 50}ms`
+                }}
               >
-                <Icon size={20} className={clsx("transition-transform duration-300", isActive ? "scale-110" : "group-hover:scale-110")} />
-                <span>{item.label}</span>
+                {/* Active indicator bar */}
+                {isActive && (
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-[#4f7742] rounded-r-full" />
+                )}
+                
+                <div className={clsx(
+                  "p-2 rounded-xl transition-all duration-300",
+                  isActive 
+                    ? "bg-[#2d4a22]/10" 
+                    : "bg-white/5 group-hover:bg-white/10"
+                )}>
+                  <Icon size={18} className={clsx(
+                    "transition-transform duration-300",
+                    isActive ? "scale-110" : "group-hover:scale-110"
+                  )} />
+                </div>
+                <span className="flex-1 text-left">{item.label}</span>
+                
+                {/* Hover glow effect */}
+                {!isActive && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
+                )}
               </button>
             );
           })}
           
-          <Link
-            href="/"
-            className="w-full flex items-center gap-4 px-6 py-4 rounded-2xl text-sm font-bold text-gray-500 hover:bg-gray-50 hover:text-gray-900 transition-all duration-200 group mt-4 border-t border-gray-100"
-          >
-            <ExternalLink size={20} className="group-hover:scale-110 transition-transform duration-300" />
-            <span>Public Site</span>
-          </Link>
+          {/* External Link */}
+          <div className="pt-4 mt-4 border-t border-white/10">
+            <Link
+              href="/"
+              className="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl text-sm font-bold text-white/50 hover:text-white hover:bg-white/5 transition-all duration-300 group"
+            >
+              <div className="p-2 rounded-xl bg-white/5 group-hover:bg-white/10 transition-colors">
+                <ExternalLink size={18} className="group-hover:scale-110 transition-transform duration-300" />
+              </div>
+              <span>Visit Public Site</span>
+            </Link>
+          </div>
         </nav>
 
-        <div className="p-8 border-t border-gray-50">
-          <div className="bg-gray-50 rounded-2xl p-4 flex items-center gap-3">
-             <div className="h-10 w-10 bg-white rounded-full flex items-center justify-center text-primary font-black shadow-sm overflow-hidden">
-                {user?.image ? (
-                  <img src={user.image} alt={user.name || ''} className="h-full w-full object-cover" />
-                ) : (
-                  (user?.name?.[0] || 'A')
-                )}
-             </div>
-             <div className="min-w-0">
-               <p className="text-xs font-black text-gray-900 uppercase tracking-wider truncate">{user?.name || 'Admin User'}</p>
-               <p className="text-[10px] font-bold text-gray-400">{(user as any)?.role || 'ADMIN'}</p>
-             </div>
+        {/* User Profile */}
+        <div className="p-4">
+          <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-4 flex items-center gap-3">
+            <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-[#4f7742] to-[#2d4a22] flex items-center justify-center text-white font-black shadow-lg overflow-hidden ring-2 ring-white/10">
+              {user?.image ? (
+                <img src={user.image} alt={user.name || ''} className="h-full w-full object-cover" />
+              ) : (
+                <span className="text-lg">{user?.name?.[0] || 'A'}</span>
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold text-white truncate">{user?.name || 'Admin User'}</p>
+              <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider">
+                {(user as any)?.role || 'ADMIN'}
+              </p>
+            </div>
+            <div className="h-2 w-2 rounded-full bg-green-400 animate-pulse ring-4 ring-green-400/20" />
           </div>
         </div>
       </div>

@@ -1,5 +1,7 @@
+'use client';
+
 import { useState } from 'react';
-import { Trash2, DollarSign, CheckCircle, Eye, X, Mail, User, Package, Calendar, Tag, Truck } from 'lucide-react';
+import { Trash2, DollarSign, CheckCircle, Eye, X, Mail, User, Package, Calendar, Tag, Truck, Filter } from 'lucide-react';
 import { formatCurrency } from '@/lib/format';
 import CustomSelect from '@/components/ui/CustomSelect';
 import { ORDER_STATUSES } from '@/types';
@@ -55,7 +57,7 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
         {/* Desktop Skeleton */}
         <div className="hidden lg:block bg-white rounded-[32px] shadow-sm border border-gray-100">
           <table className="w-full text-left">
-            <thead className="bg-gray-50/50 text-gray-400 font-black text-[10px] uppercase tracking-widest border-b">
+            <thead className="bg-[#2d4a22]/5 text-[#2d4a22]/60 font-black text-[10px] uppercase tracking-widest border-b border-[#2d4a22]/10">
               <tr><th className="px-8 py-5">Order ID</th><th className="px-8 py-5">Status</th><th className="px-8 py-5">Payment</th><th className="px-8 py-5 text-center">Total</th><th className="px-8 py-5 text-right">Actions</th></tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
@@ -83,7 +85,11 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
   return (
     <div className="space-y-6">
       {/* Filters */}
-      <div className="flex flex-col md:flex-row gap-4 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+      <div className="flex flex-col md:flex-row gap-4 bg-white p-5 rounded-3xl shadow-sm border border-gray-100">
+        <div className="flex items-center gap-2 text-[#2d4a22]">
+          <Filter size={18} />
+          <span className="text-xs font-black uppercase tracking-widest">Filters</span>
+        </div>
         <div className="flex-1">
           <CustomSelect
             value={statusFilter}
@@ -105,18 +111,19 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
         </div>
       </div>
 
+      {/* Mobile Cards */}
       <div className="grid grid-cols-1 gap-4 lg:hidden">
         {filteredOrders.map((order: any) => (
-          <div key={order._id} className="bg-white p-5 rounded-3xl shadow-sm border border-gray-100 space-y-4">
+          <div key={order._id} className="bg-white p-5 rounded-3xl shadow-sm border border-gray-100 space-y-4 hover:shadow-lg hover:border-[#2d4a22]/20 transition-all duration-300">
             <div className="flex justify-between items-start">
-              <p className="font-mono text-xs font-bold text-gray-400">#{order._id.slice(-6)}</p>
+              <p className="font-mono text-xs font-bold text-[#8c6b4f]">#{order._id.slice(-6)}</p>
               <div className="flex gap-2">
-                <button onClick={() => setSelectedOrderDetails(order)} className="text-green-400 p-2 hover:bg-green-50 rounded-lg"><Eye size={18} /></button>
+                <button onClick={() => setSelectedOrderDetails(order)} className="text-[#2d4a22] p-2 hover:bg-[#2d4a22]/10 rounded-xl transition-colors"><Eye size={18} /></button>
                 <button 
                   onClick={() => onDelete(order._id)} 
                   disabled={currentUserRole !== 'OWNER'}
                   className={clsx(
-                    "p-2 rounded-lg transition-colors",
+                    "p-2 rounded-xl transition-colors",
                     currentUserRole === 'OWNER' ? "text-red-400 hover:bg-red-50" : "text-gray-300 cursor-not-allowed"
                   )}
                 >
@@ -125,13 +132,13 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
               </div>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-[10px] font-black uppercase tracking-tighter bg-gray-50 px-3 py-1 rounded-full">{order.status.replace(/_/g, ' ')}</span>
-              <p className="text-lg font-black text-primary-dark">{formatCurrency(order.totalAmount)}</p>
+              <span className="text-[10px] font-black uppercase tracking-tighter bg-[#2d4a22]/10 text-[#2d4a22] px-3 py-1.5 rounded-full">{order.status.replace(/_/g, ' ')}</span>
+              <p className="text-lg font-black text-[#1b3115]">{formatCurrency(order.totalAmount)}</p>
             </div>
-            <div className="flex justify-between items-center bg-gray-50 p-3 rounded-xl">
+            <div className="flex justify-between items-center bg-[#fdfcf8] p-3 rounded-2xl border border-gray-100">
                <span className={clsx(
                  "text-[10px] font-black uppercase tracking-wider flex items-center gap-1",
-                 order.paymentStatus === 'PAID' ? "text-green-600" : order.paymentStatus === 'PARTIAL' ? "text-orange-600" : "text-red-600"
+                 order.paymentStatus === 'PAID' ? "text-[#2d4a22]" : order.paymentStatus === 'PARTIAL' ? "text-[#8c6b4f]" : "text-red-500"
                )}>
                  {order.paymentStatus === 'PAID' && <CheckCircle size={12} />}
                  {order.paymentStatus || 'UNPAID'}
@@ -139,25 +146,29 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
                {order.paymentStatus !== 'PAID' && (
                  <button 
                    onClick={() => setSelectedOrderForPayment(order)}
-                   className="text-[10px] font-bold bg-green-600 text-white px-3 py-1.5 rounded-lg shadow-sm hover:bg-green-700 transition-colors flex items-center gap-1"
+                   className="text-[10px] font-bold bg-[#2d4a22] text-white px-4 py-2 rounded-xl shadow-sm hover:bg-[#1b3115] transition-colors flex items-center gap-1"
                  >
-                   <DollarSign size={12} /> Pay
+                   <DollarSign size={12} /> Record Payment
                  </button>
                )}
             </div>
-            <div className="pt-4 border-t border-gray-50">
+            <div className="pt-4 border-t border-gray-100">
                <CustomSelect value={order.status} options={ORDER_STATUSES} onChange={(val) => onUpdateStatus(order._id, val)} />
             </div>
           </div>
         ))}
         {filteredOrders.length === 0 && (
-          <div className="text-center py-12 text-gray-400 font-bold">No orders match your filters.</div>
+          <div className="text-center py-12 bg-white rounded-3xl border border-gray-100">
+            <Package size={48} className="mx-auto text-gray-200 mb-4" />
+            <p className="text-gray-400 font-bold">No orders match your filters.</p>
+          </div>
         )}
       </div>
 
-      <div className="hidden lg:block bg-white rounded-[32px] shadow-sm border border-gray-100">
+      {/* Desktop Table */}
+      <div className="hidden lg:block bg-white rounded-[32px] shadow-sm border border-gray-100 overflow-hidden">
         <table className="w-full text-left">
-          <thead className="bg-gray-50/50 text-gray-400 font-black text-[10px] uppercase tracking-widest border-b">
+          <thead className="bg-[#2d4a22]/5 text-[#2d4a22]/70 font-black text-[10px] uppercase tracking-widest border-b border-[#2d4a22]/10">
             <tr>
               <th className="px-8 py-5">Order ID</th>
               <th className="px-8 py-5">Status</th>
@@ -168,18 +179,18 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
           </thead>
           <tbody className="divide-y divide-gray-50">
             {filteredOrders.map((order: any) => (
-              <tr key={order._id} className="hover:bg-gray-50/30 transition-colors">
-                <td className="px-8 py-5 font-mono text-sm font-bold text-gray-600">#{order._id.slice(-6)}</td>
+              <tr key={order._id} className="hover:bg-[#fdfcf8] transition-colors group">
+                <td className="px-8 py-5 font-mono text-sm font-bold text-[#8c6b4f]">#{order._id.slice(-6)}</td>
                 <td className="px-8 py-5">
-                  <span className="text-[10px] font-black uppercase px-4 py-1.5 bg-gray-100 rounded-full">{order.status.replace(/_/g, ' ')}</span>
+                  <span className="text-[10px] font-black uppercase px-4 py-1.5 bg-[#2d4a22]/10 text-[#2d4a22] rounded-full">{order.status.replace(/_/g, ' ')}</span>
                 </td>
                 <td className="px-8 py-5">
                   <div className="flex items-center gap-3">
                     <span className={clsx(
                       "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider",
-                      order.paymentStatus === 'PAID' ? "bg-green-100 text-green-700" : 
-                      order.paymentStatus === 'PARTIAL' ? "bg-orange-100 text-orange-700" : 
-                      "bg-red-100 text-red-700"
+                      order.paymentStatus === 'PAID' ? "bg-[#2d4a22]/10 text-[#2d4a22]" : 
+                      order.paymentStatus === 'PARTIAL' ? "bg-[#8c6b4f]/10 text-[#8c6b4f]" : 
+                      "bg-red-50 text-red-600"
                     )}>
                       {order.paymentStatus === 'PAID' && <CheckCircle size={12} />}
                       {order.paymentStatus || 'UNPAID'}
@@ -187,24 +198,24 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
                     {order.paymentStatus !== 'PAID' && (
                       <button 
                         onClick={() => setSelectedOrderForPayment(order)}
-                        className="p-1.5 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-colors"
+                        className="p-1.5 bg-[#2d4a22]/10 text-[#2d4a22] rounded-lg hover:bg-[#2d4a22] hover:text-white transition-colors"
                       >
                         <DollarSign size={16} />
                       </button>
                     )}
                   </div>
                 </td>
-                <td className="px-8 py-5 font-black text-center text-primary-dark">{formatCurrency(order.totalAmount)}</td>
+                <td className="px-8 py-5 font-black text-center text-[#1b3115]">{formatCurrency(order.totalAmount)}</td>
                 <td className="px-8 py-5 text-right">
                    <div className="flex items-center justify-end gap-3">
                       <CustomSelect value={order.status} options={ORDER_STATUSES} onChange={(val) => onUpdateStatus(order._id, val)} className="w-48" />
-                      <button onClick={() => setSelectedOrderDetails(order)} className="p-2.5 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-xl transition-all" title="View Details"><Eye size={18}/></button>
+                      <button onClick={() => setSelectedOrderDetails(order)} className="p-2.5 text-[#2d4a22] hover:text-white hover:bg-[#2d4a22] rounded-xl transition-all" title="View Details"><Eye size={18}/></button>
                       <button 
                         onClick={() => onDelete(order._id)} 
                         disabled={currentUserRole !== 'OWNER'}
                         className={clsx(
                           "p-2.5 rounded-xl transition-all",
-                          currentUserRole === 'OWNER' ? "text-red-400 hover:text-red-600 hover:bg-red-50" : "text-gray-300 cursor-not-allowed"
+                          currentUserRole === 'OWNER' ? "text-red-400 hover:text-white hover:bg-red-500" : "text-gray-300 cursor-not-allowed"
                         )}
                         title={currentUserRole === 'OWNER' ? "Delete Order" : "Only Owners can delete orders"}
                       >
@@ -216,7 +227,10 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
             ))}
             {filteredOrders.length === 0 && (
               <tr>
-                <td colSpan={5} className="text-center py-12 text-gray-400 font-bold">No orders match your filters.</td>
+                <td colSpan={5} className="text-center py-12">
+                  <Package size={48} className="mx-auto text-gray-200 mb-4" />
+                  <p className="text-gray-400 font-bold">No orders match your filters.</p>
+                </td>
               </tr>
             )}
           </tbody>
@@ -234,22 +248,23 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
         />
       )}
 
+      {/* Order Details Modal */}
       {selectedOrderDetails && (
-        <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-[#1b3115]/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
           <div className="bg-white rounded-[40px] w-full max-w-2xl shadow-2xl relative animate-in fade-in zoom-in duration-300 overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-8 pb-4 flex items-center justify-between border-b border-gray-50 shrink-0">
+            <div className="p-8 pb-4 flex items-center justify-between border-b border-gray-100 shrink-0 bg-gradient-to-r from-[#2d4a22]/5 to-transparent">
                <div>
-                 <h3 className="text-3xl font-black text-gray-900 tracking-tight">Order Insight</h3>
-                 <p className="text-sm font-bold text-gray-400 mt-1">Ref: #{selectedOrderDetails._id}</p>
+                 <h3 className="text-3xl font-black text-[#1b3115] tracking-tight">Order Details</h3>
+                 <p className="text-sm font-bold text-[#8c6b4f] mt-1">Ref: #{selectedOrderDetails._id}</p>
                </div>
-               <button onClick={() => setSelectedOrderDetails(null)} className="text-gray-400 hover:text-gray-900 bg-gray-50 p-2 rounded-full transition-colors"><X size={24}/></button>
+               <button onClick={() => setSelectedOrderDetails(null)} className="text-gray-400 hover:text-[#1b3115] bg-gray-100 hover:bg-gray-200 p-2 rounded-full transition-colors"><X size={24}/></button>
             </div>
 
             <div className="flex-1 overflow-y-auto p-8 space-y-8">
               {/* Customer Info Section */}
-              <div className="bg-gray-50 p-6 rounded-[32px] space-y-4">
-                <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                  <User size={14} /> Recipient Intelligence
+              <div className="bg-[#fdfcf8] p-6 rounded-[32px] border border-gray-100 space-y-4">
+                <h4 className="text-[10px] font-black text-[#2d4a22] uppercase tracking-widest flex items-center gap-2">
+                  <User size={14} /> Customer Information
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
@@ -270,8 +285,8 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
               {/* Shipping Details Section */}
               {selectedOrderDetails.shippingDetails && (
                 <div className="bg-white border border-gray-100 p-6 rounded-[32px] space-y-4 shadow-sm">
-                  <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                    <Truck size={14} /> Shipping Logistics
+                  <h4 className="text-[10px] font-black text-[#8c6b4f] uppercase tracking-widest flex items-center gap-2">
+                    <Truck size={14} /> Shipping Details
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
@@ -294,15 +309,15 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
               <div className="grid grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                    <Calendar size={14} /> Placed On
+                    <Calendar size={14} /> Order Date
                   </p>
                   <p className="font-black text-gray-900">{new Date(selectedOrderDetails.createdAt).toLocaleString()}</p>
                 </div>
                 <div className="space-y-2">
                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                    <Tag size={14} /> Logic Status
+                    <Tag size={14} /> Status
                   </p>
-                  <span className="inline-block px-4 py-1.5 bg-primary/10 text-primary rounded-full text-xs font-black uppercase tracking-wider">
+                  <span className="inline-block px-4 py-1.5 bg-[#2d4a22]/10 text-[#2d4a22] rounded-full text-xs font-black uppercase tracking-wider">
                     {selectedOrderDetails.status.replace(/_/g, ' ')}
                   </span>
                 </div>
@@ -310,8 +325,8 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
 
               {/* Items Table */}
               <div className="space-y-4">
-                <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                  <Package size={14} /> Manifest Items
+                <h4 className="text-[10px] font-black text-[#2d4a22] uppercase tracking-widest flex items-center gap-2">
+                  <Package size={14} /> Order Items
                 </h4>
                 
                 {/* Mobile View: Cards */}
@@ -322,19 +337,19 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
                         <p className="font-bold text-gray-900 text-sm line-clamp-1">{item.name}</p>
                         <p className="text-xs font-bold text-gray-400 mt-1">Qty: {item.quantity}</p>
                       </div>
-                      <p className="font-black text-primary-dark text-lg">{formatCurrency(item.price)}</p>
+                      <p className="font-black text-[#1b3115] text-lg">{formatCurrency(item.price)}</p>
                     </div>
                   ))}
-                  <div className="bg-gray-50 p-4 rounded-2xl flex justify-between items-center mt-4 border border-gray-100">
-                    <span className="font-black text-gray-900 text-sm">Total Value</span>
-                    <span className="font-black text-2xl text-primary-dark">{formatCurrency(selectedOrderDetails.totalAmount)}</span>
+                  <div className="bg-gradient-to-r from-[#2d4a22]/10 to-[#8c6b4f]/10 p-4 rounded-2xl flex justify-between items-center mt-4 border border-[#2d4a22]/10">
+                    <span className="font-black text-[#1b3115] text-sm">Total</span>
+                    <span className="font-black text-2xl text-[#1b3115]">{formatCurrency(selectedOrderDetails.totalAmount)}</span>
                   </div>
                 </div>
 
                 {/* Desktop View: Table */}
                 <div className="hidden md:block border border-gray-100 rounded-3xl overflow-hidden">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-gray-50/50 text-gray-400 font-black text-[10px] uppercase tracking-widest border-b">
+                    <thead className="bg-[#2d4a22]/5 text-[#2d4a22]/70 font-black text-[10px] uppercase tracking-widest border-b border-[#2d4a22]/10">
                       <tr>
                         <th className="px-6 py-4">Product</th>
                         <th className="px-6 py-4 text-center">Qty</th>
@@ -346,14 +361,14 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
                         <tr key={i}>
                           <td className="px-6 py-4 font-bold text-gray-900">{item.name}</td>
                           <td className="px-6 py-4 text-center font-bold text-gray-500">{item.quantity}</td>
-                          <td className="px-6 py-4 text-right font-black text-primary-dark">{formatCurrency(item.price)}</td>
+                          <td className="px-6 py-4 text-right font-black text-[#1b3115]">{formatCurrency(item.price)}</td>
                         </tr>
                       ))}
                     </tbody>
-                    <tfoot className="bg-gray-50/30">
+                    <tfoot className="bg-gradient-to-r from-[#2d4a22]/5 to-[#8c6b4f]/5">
                       <tr>
-                        <td colSpan={2} className="px-6 py-4 font-black text-gray-900">Total Value</td>
-                        <td className="px-6 py-4 text-right font-black text-2xl text-primary-dark">{formatCurrency(selectedOrderDetails.totalAmount)}</td>
+                        <td colSpan={2} className="px-6 py-4 font-black text-[#1b3115]">Total</td>
+                        <td className="px-6 py-4 text-right font-black text-2xl text-[#1b3115]">{formatCurrency(selectedOrderDetails.totalAmount)}</td>
                       </tr>
                     </tfoot>
                   </table>
@@ -361,19 +376,19 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
               </div>
 
               {/* Payment Summary */}
-              <div className="bg-primary/5 p-6 rounded-[32px] flex justify-between items-center border border-primary/10">
+              <div className="bg-gradient-to-r from-[#2d4a22]/5 to-[#8c6b4f]/5 p-6 rounded-[32px] flex justify-between items-center border border-[#2d4a22]/10">
                 <div>
-                  <p className="text-xs font-bold text-primary/60 mb-1 uppercase tracking-widest">Financial Status</p>
+                  <p className="text-xs font-bold text-[#2d4a22]/60 mb-1 uppercase tracking-widest">Payment Status</p>
                   <p className={clsx(
                     "text-xl font-black uppercase tracking-wider",
-                    selectedOrderDetails.paymentStatus === 'PAID' ? "text-green-600" : "text-orange-600"
+                    selectedOrderDetails.paymentStatus === 'PAID' ? "text-[#2d4a22]" : "text-[#8c6b4f]"
                   )}>
                     {selectedOrderDetails.paymentStatus || 'UNPAID'}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs font-bold text-primary/60 mb-1 uppercase tracking-widest">Amount Paid</p>
-                  <p className="text-xl font-black text-primary-dark">{formatCurrency(selectedOrderDetails.amountPaid || 0)}</p>
+                  <p className="text-xs font-bold text-[#2d4a22]/60 mb-1 uppercase tracking-widest">Amount Paid</p>
+                  <p className="text-xl font-black text-[#1b3115]">{formatCurrency(selectedOrderDetails.amountPaid || 0)}</p>
                 </div>
               </div>
             </div>
