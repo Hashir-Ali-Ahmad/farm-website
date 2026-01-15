@@ -6,6 +6,7 @@ import { ORDER_STATUSES } from '@/types';
 import { Skeleton } from '@/components/ui/Skeleton';
 import PaymentModal from './PaymentModal';
 import clsx from 'clsx';
+import { useSession } from 'next-auth/react';
 
 interface OrdersTabProps {
   orders: any[];
@@ -20,6 +21,8 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
   const [selectedOrderDetails, setSelectedOrderDetails] = useState<any>(null);
   const [paymentFilter, setPaymentFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const { data: session } = useSession();
+  const currentUserRole = (session?.user as any)?.role || 'RETAIL';
 
   const filteredOrders = orders.filter(order => {
     const matchesPayment = paymentFilter === 'ALL' || (order.paymentStatus || 'UNPAID') === paymentFilter;
@@ -109,7 +112,16 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
               <p className="font-mono text-xs font-bold text-gray-400">#{order._id.slice(-6)}</p>
               <div className="flex gap-2">
                 <button onClick={() => setSelectedOrderDetails(order)} className="text-green-400 p-2 hover:bg-green-50 rounded-lg"><Eye size={18} /></button>
-                <button onClick={() => onDelete(order._id)} className="text-red-400 p-2 hover:bg-red-50 rounded-lg"><Trash2 size={18} /></button>
+                <button 
+                  onClick={() => onDelete(order._id)} 
+                  disabled={currentUserRole !== 'OWNER'}
+                  className={clsx(
+                    "p-2 rounded-lg transition-colors",
+                    currentUserRole === 'OWNER' ? "text-red-400 hover:bg-red-50" : "text-gray-300 cursor-not-allowed"
+                  )}
+                >
+                  <Trash2 size={18} />
+                </button>
               </div>
             </div>
             <div className="flex justify-between items-center">
@@ -187,7 +199,17 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
                    <div className="flex items-center justify-end gap-3">
                       <CustomSelect value={order.status} options={ORDER_STATUSES} onChange={(val) => onUpdateStatus(order._id, val)} className="w-48" />
                       <button onClick={() => setSelectedOrderDetails(order)} className="p-2.5 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-xl transition-all" title="View Details"><Eye size={18}/></button>
-                      <button onClick={() => onDelete(order._id)} className="p-2.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all" title="Delete Order"><Trash2 size={18}/></button>
+                      <button 
+                        onClick={() => onDelete(order._id)} 
+                        disabled={currentUserRole !== 'OWNER'}
+                        className={clsx(
+                          "p-2.5 rounded-xl transition-all",
+                          currentUserRole === 'OWNER' ? "text-red-400 hover:text-red-600 hover:bg-red-50" : "text-gray-300 cursor-not-allowed"
+                        )}
+                        title={currentUserRole === 'OWNER' ? "Delete Order" : "Only Owners can delete orders"}
+                      >
+                        <Trash2 size={18}/>
+                      </button>
                    </div>
                 </td>
               </tr>

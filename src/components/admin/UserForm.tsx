@@ -6,9 +6,10 @@ import CustomSelect from '@/components/ui/CustomSelect';
 interface UserFormProps {
   onClose: () => void;
   onSuccess: () => void;
+  currentUserRole: string;
 }
 
-export default function UserForm({ onClose, onSuccess }: UserFormProps) {
+export default function UserForm({ onClose, onSuccess, currentUserRole }: UserFormProps) {
   const [data, setData] = useState({
     name: '',
     email: '',
@@ -44,7 +45,8 @@ export default function UserForm({ onClose, onSuccess }: UserFormProps) {
   const roles = [
     { label: 'Retail Customer', value: 'RETAIL' },
     { label: 'Wholesale Partner', value: 'WHOLESALE' },
-    { label: 'Administrator', value: 'ADMIN' }
+    ...(currentUserRole === 'OWNER' ? [{ label: 'Administrator', value: 'ADMIN' }] : []),
+    ...(currentUserRole === 'OWNER' ? [{ label: 'Owner', value: 'OWNER' }] : []),
   ];
 
   return (

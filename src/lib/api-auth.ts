@@ -6,10 +6,15 @@ import User from "@/models/User";
 
 export async function isAdmin() {
   const user = await getCurrentUser();
-  if (!user || user.role !== 'ADMIN') {
+  if (!user || (user.role !== 'ADMIN' && user.role !== 'OWNER')) {
     return false;
   }
   return true;
+}
+
+export async function isOwner() {
+  const user = await getCurrentUser();
+  return user?.role === 'OWNER';
 }
 
 export async function getCurrentUser() {

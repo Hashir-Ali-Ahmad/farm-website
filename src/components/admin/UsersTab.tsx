@@ -11,7 +11,7 @@ interface AdminUser {
   _id: string;
   name: string;
   email: string;
-  role: 'ADMIN' | 'WHOLESALE' | 'RETAIL';
+  role: 'OWNER' | 'ADMIN' | 'WHOLESALE' | 'RETAIL';
   status: 'ACTIVE' | 'BANNED';
   image?: string;
   createdAt: string;
@@ -30,13 +30,15 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const { data: session } = useSession();
+  const currentUserRole = (session?.user as any)?.role || 'RETAIL';
 
   const getUserStatus = (user: AdminUser) => user.status || 'ACTIVE';
 
   // Check if the current admin can edit this user
-  // Admins cannot edit themselves or other admins
+  // Owners can edit everyone. Admins cannot edit other Admins or Owners.
   const canEditUser = (targetUser: AdminUser) => {
-    if (targetUser.role === 'ADMIN') return false;
+    if (currentUserRole === 'OWNER') return true;
+    if (targetUser.role === 'ADMIN' || targetUser.role === 'OWNER') return false;
     return true;
   };
 
@@ -115,6 +117,7 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
           value={roleFilter} 
           options={[
             { label: 'All Roles', value: 'ALL' },
+            { label: 'Owner', value: 'OWNER' },
             { label: 'Admin', value: 'ADMIN' },
             { label: 'Wholesale', value: 'WHOLESALE' },
             { label: 'Retail', value: 'RETAIL' }
@@ -190,6 +193,7 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
                       </td>
                       <td className="px-8 py-5">
                         <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                          user.role === 'OWNER' ? 'bg-amber-100 text-amber-700' :
                           user.role === 'ADMIN' ? 'bg-purple-100 text-purple-700' : 
                           user.role === 'WHOLESALE' ? 'bg-blue-100 text-blue-700' : 
                           'bg-green-100 text-green-700'
@@ -260,7 +264,8 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
                   <CustomSelect 
                     value={selectedUser.role} 
                     options={[
-                      { label: 'Admin', value: 'ADMIN' },
+                      ...(currentUserRole === 'OWNER' ? [{ label: 'Owner', value: 'OWNER' }] : []),
+                      ...(currentUserRole === 'OWNER' ? [{ label: 'Admin', value: 'ADMIN' }] : []),
                       { label: 'Wholesale', value: 'WHOLESALE' },
                       { label: 'Retail', value: 'RETAIL' }
                     ]} 
@@ -272,8 +277,10 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
                   <div className="flex gap-2">
                     <button 
                       onClick={() => handleUpdateUser(selectedUser._id, { status: 'ACTIVE' })}
+                      disabled={selectedUser.role === 'OWNER'}
                       className={clsx(
                         "flex-1 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2",
+                        selectedUser.role === 'OWNER' ? "opacity-50 cursor-not-allowed bg-gray-50 text-gray-400" :
                         getUserStatus(selectedUser) === 'ACTIVE' 
                           ? "bg-green-600 text-white shadow-lg shadow-green-200 ring-4 ring-green-100" 
                           : "bg-gray-50 text-gray-400 hover:bg-gray-100"
@@ -284,8 +291,10 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
                     </button>
                     <button 
                       onClick={() => handleUpdateUser(selectedUser._id, { status: 'BANNED' })}
+                      disabled={selectedUser.role === 'OWNER'}
                       className={clsx(
                         "flex-1 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2",
+                        selectedUser.role === 'OWNER' ? "opacity-50 cursor-not-allowed bg-gray-50 text-gray-400" :
                         getUserStatus(selectedUser) === 'BANNED' 
                           ? "bg-red-600 text-white shadow-lg shadow-red-200 ring-4 ring-red-100" 
                           : "bg-gray-50 text-gray-400 hover:bg-gray-100"
@@ -303,7 +312,13 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
                 <p className="text-xs text-gray-500 font-bold leading-relaxed">Deleting this account will permanently remove all associated data. This action cannot be undone.</p>
                 <button 
                   onClick={() => handleDeleteUser(selectedUser._id)}
-                  className="w-full bg-white text-red-600 border-2 border-red-50 py-4 rounded-2xl font-black text-sm hover:bg-red-600 hover:text-white hover:border-red-600 transition-all flex items-center justify-center gap-2"
+                  disabled={selectedUser.role === 'OWNER' || currentUserRole !== 'OWNER'}
+                  className={clsx(
+                    "w-full bg-white text-red-600 border-2 border-red-50 py-4 rounded-2xl font-black text-sm transition-all flex items-center justify-center gap-2",
+                    (selectedUser.role === 'OWNER' || currentUserRole !== 'OWNER')
+                      ? "opacity-50 cursor-not-allowed" 
+                      : "hover:bg-red-600 hover:text-white hover:border-red-600"
+                  )}
                 >
                   <Trash2 size={18} /> Delete Account Permanently
                 </button>
@@ -316,12 +331,16 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
       {isFormOpen && (
         <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
           <div className="bg-white rounded-[40px] w-full max-w-lg shadow-2xl relative animate-in fade-in zoom-in duration-300 max-h-[95vh] flex flex-col overflow-hidden">
-            <div className="p-8 md:p-12 pb-4 flex-none relative z-10 bg-white">
+            <div className="p-8 md:p-12 pt-4 flex-none relative z-10 bg-white">
               <button onClick={() => setIsFormOpen(false)} className="absolute top-8 right-8 text-gray-400 hover:text-gray-900 bg-gray-50 p-2 rounded-full"><X size={24}/></button>
               <h3 className="text-3xl font-black text-gray-900 tracking-tight">Create New User</h3>
             </div>
             <div className="flex-1 overflow-y-auto p-8 md:p-12 pt-4">
-              <UserForm onClose={() => setIsFormOpen(false)} onSuccess={() => { setIsFormOpen(false); onRefresh(); }} />
+              <UserForm 
+                onClose={() => setIsFormOpen(false)} 
+                onSuccess={() => { setIsFormOpen(false); onRefresh(); }} 
+                currentUserRole={currentUserRole}
+              />
             </div>
           </div>
         </div>

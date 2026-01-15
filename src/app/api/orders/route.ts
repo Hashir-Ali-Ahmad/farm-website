@@ -30,7 +30,7 @@ export async function GET(req: Request) {
   await dbConnect();
 
   let orders;
-  if (user.role === 'ADMIN') {
+  if (user.role === 'ADMIN' || user.role === 'OWNER') {
     orders = await Order.find({})
       .populate('user', 'name email')
       .populate('items.product')

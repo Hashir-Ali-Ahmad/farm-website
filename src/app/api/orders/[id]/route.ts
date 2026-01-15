@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import Order from '@/models/Order';
-import { isAdmin, unauthorizedResponse } from '@/lib/api-auth';
+import { isAdmin, isOwner, unauthorizedResponse } from '@/lib/api-auth';
 
 export async function PATCH(
   request: Request,
@@ -29,7 +29,9 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (!await isAdmin()) return unauthorizedResponse();
+  if (!await isOwner()) {
+    return NextResponse.json({ error: 'Only Owners can delete orders' }, { status: 403 });
+  }
   const { id } = await params;
 
   try {

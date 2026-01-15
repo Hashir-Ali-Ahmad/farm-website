@@ -100,7 +100,7 @@ export default function Navbar() {
                 </Link>
               ))}
               
-              {session?.user.role === 'ADMIN' && (
+              {(session?.user.role === 'ADMIN' || session?.user.role === 'OWNER') && (
                 <Link
                   href="/admin"
                   className={clsx(
@@ -248,7 +248,7 @@ export default function Navbar() {
               </Link>
             ))}
             
-            {session?.user.role === 'ADMIN' && (
+            {(session?.user.role === 'ADMIN' || session?.user.role === 'OWNER') && (
               <Link
                 href="/admin"
                 onClick={() => setIsOpen(false)}

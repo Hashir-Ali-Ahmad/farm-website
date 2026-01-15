@@ -1,6 +1,7 @@
 import { LayoutDashboard, ShoppingCart, Package, MessageSquare, Users, X, DollarSign, ExternalLink } from 'lucide-react';
 import clsx from 'clsx';
 import Link from 'next/link';
+import { useSession } from 'next-auth/react';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -10,6 +11,9 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ isOpen, onClose, activeTab, onTabChange }: SidebarProps) {
+  const { data: session } = useSession();
+  const user = session?.user;
+
   const navItems = [
     { id: 'orders', label: 'Orders', icon: ShoppingCart },
     { id: 'products', label: 'Products', icon: Package },
@@ -65,10 +69,16 @@ export default function Sidebar({ isOpen, onClose, activeTab, onTabChange }: Sid
 
         <div className="p-8 border-t border-gray-50">
           <div className="bg-gray-50 rounded-2xl p-4 flex items-center gap-3">
-             <div className="h-10 w-10 bg-white rounded-full flex items-center justify-center text-primary font-black shadow-sm">A</div>
-             <div>
-               <p className="text-xs font-black text-gray-900 uppercase tracking-wider">Admin User</p>
-               <p className="text-[10px] font-bold text-gray-400">View Profile</p>
+             <div className="h-10 w-10 bg-white rounded-full flex items-center justify-center text-primary font-black shadow-sm overflow-hidden">
+                {user?.image ? (
+                  <img src={user.image} alt={user.name || ''} className="h-full w-full object-cover" />
+                ) : (
+                  (user?.name?.[0] || 'A')
+                )}
+             </div>
+             <div className="min-w-0">
+               <p className="text-xs font-black text-gray-900 uppercase tracking-wider truncate">{user?.name || 'Admin User'}</p>
+               <p className="text-[10px] font-bold text-gray-400">{(user as any)?.role || 'ADMIN'}</p>
              </div>
           </div>
         </div>

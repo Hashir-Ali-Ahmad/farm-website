@@ -19,6 +19,11 @@ export const authOptions: NextAuthOptions = {
   },
   callbacks: {
     async signIn({ user }) {
+      // Restrict to Gmail users only
+      if (!user.email?.endsWith('@gmail.com')) {
+        throw new Error("Only @gmail.com email addresses are allowed.");
+      }
+
       await dbConnect();
       // @ts-ignore
       if (user.status === 'BANNED') {

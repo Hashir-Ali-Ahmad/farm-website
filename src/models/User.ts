@@ -7,7 +7,7 @@ const UserSchema = new Schema({
   image: { type: String },
   role: { 
     type: String, 
-    enum: ['ADMIN', 'WHOLESALE', 'RETAIL'], 
+    enum: ['OWNER', 'ADMIN', 'WHOLESALE', 'RETAIL'], 
     default: 'RETAIL' 
   },
   status: {
