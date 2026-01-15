@@ -4,6 +4,7 @@ import "./globals.css";
 import Providers from "@/components/providers/Providers";
 import Navbar from "@/components/layout/Navbar";
 import PageLoader from "@/components/ui/PageLoader";
+import ScrollToTop from "@/components/ui/ScrollToTop";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -31,6 +32,7 @@ export default function RootLayout({
     <html lang="en" className="scroll-smooth">
       <body className={`${inter.variable} font-sans antialiased`}>
         <Providers>
+          <ScrollToTop />
           <PageLoader />
           <Navbar />
           <main className="min-h-screen">
@@ -41,3 +43,4 @@ export default function RootLayout({
     </html>
   );
 }
+
