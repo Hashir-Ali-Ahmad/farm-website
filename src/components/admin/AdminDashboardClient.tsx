@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { Product } from '@/types';
 import { ShoppingCart, Package, MessageSquare, DollarSign, TrendingUp } from 'lucide-react';
@@ -33,6 +33,14 @@ export default function AdminDashboardClient() {
   const [activeTab, setActiveTab] = useState('orders');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const mainRef = useRef<HTMLElement>(null);
+
+  // Scroll to top when tab changes
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTo(0, 0);
+    }
+  }, [activeTab]);
 
   useEffect(() => {
     // Socket initialization
@@ -219,7 +227,10 @@ export default function AdminDashboardClient() {
           onMenuClick={() => setIsSidebarOpen(true)} 
         />
 
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth [scrollbar-gutter:stable]">
+        <main 
+          ref={mainRef}
+          className="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth [scrollbar-gutter:stable]"
+        >
           <div className="max-w-7xl mx-auto space-y-6">
             {/* Quick Stats - Only show on orders tab */}
             {activeTab === 'orders' && (
