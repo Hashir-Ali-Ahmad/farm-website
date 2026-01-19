@@ -85,6 +85,7 @@ export const authOptions: NextAuthOptions = {
     },
   },
   pages: {
+    signIn: "/login",
     error: "/", // Redirect to home page on error
   },
   secret: process.env.NEXTAUTH_SECRET,

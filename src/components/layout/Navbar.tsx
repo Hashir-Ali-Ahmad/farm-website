@@ -164,8 +164,8 @@ export default function Navbar() {
                   </button>
                 </div>
               ) : (
-                <button
-                  onClick={() => signIn('google')}
+                <Link
+                  href="/login"
                   className={clsx(
                     "px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-300 btn-glow",
                     isScrolled
@@ -174,7 +174,7 @@ export default function Navbar() {
                   )}
                 >
                   Get Started
-                </button>
+                </Link>
               )}
             </div>
 
@@ -302,12 +302,13 @@ export default function Navbar() {
                 </button>
               </div>
             ) : (
-              <button
-                onClick={() => signIn('google')}
-                className="w-full px-5 py-4 bg-white text-primary-dark rounded-2xl font-bold text-lg hover:bg-white/90 transition-colors"
+              <Link
+                href="/login"
+                onClick={() => setIsOpen(false)}
+                className="w-full flex items-center justify-center px-5 py-4 bg-white text-primary-dark rounded-2xl font-bold text-lg hover:bg-white/90 transition-colors"
               >
                 Get Started
-              </button>
+              </Link>
             )}
           </div>
         </div>
