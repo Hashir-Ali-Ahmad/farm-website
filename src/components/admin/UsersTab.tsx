@@ -235,14 +235,14 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
 
       {/* User Management Modal */}
       {selectedUser && (
-        <div className="fixed inset-0 bg-[#1b3115]/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-          <div className="bg-white rounded-[40px] w-full max-w-xl shadow-2xl relative animate-in fade-in zoom-in duration-300 overflow-hidden flex flex-col">
-            <div className="p-8 md:p-12 pb-4 flex items-center justify-between bg-gradient-to-r from-[#2d4a22]/5 to-transparent border-b border-gray-100">
-               <h3 className="text-3xl font-black text-[#1b3115] tracking-tight">User Details</h3>
-               <button onClick={() => setSelectedUser(null)} className="text-gray-400 hover:text-[#1b3115] bg-gray-100 hover:bg-gray-200 p-2 rounded-full transition-colors"><X size={24}/></button>
+        <div className="fixed inset-0 bg-[#1b3115]/60 backdrop-blur-sm z-[100] flex items-end md:items-center justify-center p-0 md:p-4">
+          <div className="bg-white rounded-t-[40px] md:rounded-[40px] w-full max-w-xl shadow-2xl relative animate-in fade-in slide-in-from-bottom-full md:zoom-in duration-500 overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="p-6 md:p-12 pb-4 flex items-center justify-between bg-gradient-to-r from-[#2d4a22]/5 to-transparent border-b border-gray-100">
+               <h3 className="text-xl md:text-3xl font-black text-[#1b3115] tracking-tight">User Details</h3>
+               <button onClick={() => setSelectedUser(null)} className="text-gray-400 hover:text-[#1b3115] bg-gray-100 hover:bg-gray-200 p-2 rounded-full transition-colors"><X size={20} className="md:size-6"/></button>
             </div>
             
-            <div className="flex-1 overflow-y-auto p-8 md:p-12 pt-6 space-y-8">
+            <div className="flex-1 overflow-y-auto p-6 md:p-12 pt-6 space-y-6 md:space-y-8">
               {!canEditUser(selectedUser) && (
                 <div className="bg-[#8c6b4f]/10 text-[#8c6b4f] p-4 rounded-2xl text-sm font-bold flex items-center gap-2 border border-[#8c6b4f]/20">
                   <Lock size={18} />
@@ -250,17 +250,17 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
                 </div>
               )}
 
-              <div className="flex items-center gap-6">
-                <div className="h-24 w-24 rounded-[32px] bg-gradient-to-br from-[#2d4a22]/10 to-[#8c6b4f]/10 flex items-center justify-center text-[#2d4a22] overflow-hidden shadow-inner border border-gray-100">
-                  {selectedUser.image ? <img src={selectedUser.image} alt={selectedUser.name} className="h-full w-full object-cover" /> : <UserIcon size={48} />}
+              <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6">
+                <div className="h-20 w-20 md:h-24 md:w-24 rounded-[28px] md:rounded-[32px] bg-gradient-to-br from-[#2d4a22]/10 to-[#8c6b4f]/10 flex items-center justify-center text-[#2d4a22] overflow-hidden shadow-inner border border-gray-100 shrink-0">
+                  {selectedUser.image ? <img src={selectedUser.image} alt={selectedUser.name} className="h-full w-full object-cover" /> : <UserIcon size={32} className="md:size-12" />}
                 </div>
-                <div>
+                <div className="text-center md:text-left">
                   <h4 className="text-2xl font-black text-[#1b3115]">{selectedUser.name || 'Unnamed User'}</h4>
-                  <p className="text-[#8c6b4f] font-bold flex items-center gap-2"><Mail size={16}/> {selectedUser.email}</p>
+                  <p className="text-[#8c6b4f] font-bold flex items-center justify-center md:justify-start gap-2"><Mail size={16}/> {selectedUser.email}</p>
                 </div>
               </div>
 
-              <div className={clsx("grid grid-cols-2 gap-6", !canEditUser(selectedUser) && "opacity-50 pointer-events-none")}>
+              <div className={clsx("grid grid-cols-1 md:grid-cols-2 gap-6", !canEditUser(selectedUser) && "opacity-50 pointer-events-none")}>
                 <div className="space-y-3">
                   <label className="text-[10px] font-black text-[#8c6b4f] uppercase tracking-widest ml-1">Account Role</label>
                   <CustomSelect 
@@ -310,9 +310,9 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
                 </div>
               </div>
 
-              <div className={clsx("bg-red-50/50 p-6 rounded-3xl space-y-4 border border-red-100", !canEditUser(selectedUser) && "opacity-50 pointer-events-none")}>
-                <h5 className="font-black text-red-600 text-sm uppercase tracking-widest">Danger Zone</h5>
-                <p className="text-xs text-gray-500 font-bold leading-relaxed">Deleting this account will permanently remove all associated data. This action cannot be undone.</p>
+              <div className={clsx("bg-red-50/50 p-5 md:p-6 rounded-3xl space-y-3 md:space-y-4 border border-red-100", !canEditUser(selectedUser) && "opacity-50 pointer-events-none")}>
+                <h5 className="font-black text-red-600 text-xs md:text-sm uppercase tracking-widest">Danger Zone</h5>
+                <p className="text-[10px] md:text-xs text-gray-500 font-bold leading-relaxed">Deleting this account will permanently remove all associated data. This action cannot be undone.</p>
                 <button 
                   onClick={() => handleDeleteUser(selectedUser._id)}
                   disabled={selectedUser.role === 'OWNER' || currentUserRole !== 'OWNER'}
@@ -333,14 +333,14 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
 
       {/* Create User Form Modal */}
       {isFormOpen && (
-        <div className="fixed inset-0 bg-[#1b3115]/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-          <div className="bg-white rounded-[40px] w-full max-w-lg shadow-2xl relative animate-in fade-in zoom-in duration-300 max-h-[95vh] flex flex-col overflow-hidden">
-            <div className="p-8 md:p-12 pt-8 flex-none relative z-10 bg-gradient-to-r from-[#2d4a22]/5 to-transparent border-b border-gray-100">
-              <button onClick={() => setIsFormOpen(false)} className="absolute top-8 right-8 text-gray-400 hover:text-[#1b3115] bg-gray-100 hover:bg-gray-200 p-2 rounded-full transition-colors"><X size={24}/></button>
-              <h3 className="text-3xl font-black text-[#1b3115] tracking-tight">Create New User</h3>
-              <p className="text-sm font-bold text-[#8c6b4f] mt-1">Fill in the user details</p>
+        <div className="fixed inset-0 bg-[#1b3115]/60 backdrop-blur-sm z-[100] flex items-end md:items-center justify-center p-0 md:p-4">
+          <div className="bg-white rounded-t-[40px] md:rounded-[40px] w-full max-w-lg shadow-2xl relative animate-in fade-in slide-in-from-bottom-full md:zoom-in duration-500 max-h-[95vh] flex flex-col overflow-hidden">
+            <div className="p-6 md:p-12 pt-8 flex-none relative z-10 bg-gradient-to-r from-[#2d4a22]/5 to-transparent border-b border-gray-100">
+              <button onClick={() => setIsFormOpen(false)} className="absolute top-8 right-8 text-gray-400 hover:text-[#1b3115] bg-gray-100 hover:bg-gray-200 p-2 rounded-full transition-colors"><X size={20} className="md:size-6"/></button>
+              <h3 className="text-xl md:text-3xl font-black text-[#1b3115] tracking-tight">Create New User</h3>
+              <p className="text-xs md:text-sm font-bold text-[#8c6b4f] mt-1">Fill in the user details</p>
             </div>
-            <div className="flex-1 overflow-y-auto p-8 md:p-12 pt-6">
+            <div className="flex-1 overflow-y-auto p-6 md:p-12 pt-6">
               <UserForm 
                 onClose={() => setIsFormOpen(false)} 
                 onSuccess={() => { setIsFormOpen(false); onRefresh(); }} 
