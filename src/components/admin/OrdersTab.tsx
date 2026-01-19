@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { Trash2, DollarSign, CheckCircle, Eye, X, Mail, User, Package, Calendar, Tag, Truck, Filter } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Trash2, DollarSign, CheckCircle, Eye, X, Mail, User, Package, Calendar, Tag, Truck, Filter, ClipboardList } from 'lucide-react';
 import { formatCurrency } from '@/lib/format';
 import CustomSelect from '@/components/ui/CustomSelect';
 import { ORDER_STATUSES } from '@/types';
@@ -23,14 +23,26 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
   const [selectedOrderDetails, setSelectedOrderDetails] = useState<any>(null);
   const [paymentFilter, setPaymentFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [selectedOrderForTask, setSelectedOrderForTask] = useState<any>(null);
+  const [workers, setWorkers] = useState<any[]>([]);
   const { data: session } = useSession();
   const currentUserRole = (session?.user as any)?.role || 'RETAIL';
+
+  // Task form state
+  const [taskFormData, setTaskFormData] = useState({
+    workerId: '',
+    priority: 'MEDIUM'
+  });
 
   const filteredOrders = orders.filter(order => {
     const matchesPayment = paymentFilter === 'ALL' || (order.paymentStatus || 'UNPAID') === paymentFilter;
     const matchesStatus = statusFilter === 'ALL' || order.status === statusFilter;
     return matchesPayment && matchesStatus;
   });
+
+  useEffect(() => {
+    fetch('/api/workers').then(res => res.json()).then(setWorkers);
+  }, []);
 
   if (isLoading) {
     return (
@@ -119,6 +131,13 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
               <p className="font-mono text-xs font-bold text-[#8c6b4f]">#{order._id.slice(-6)}</p>
               <div className="flex gap-2">
                 <button onClick={() => setSelectedOrderDetails(order)} className="text-[#2d4a22] p-2 hover:bg-[#2d4a22]/10 rounded-xl transition-colors"><Eye size={18} /></button>
+                <button 
+                  onClick={() => setSelectedOrderForTask(order)}
+                  className="text-amber-600 p-2 hover:bg-amber-50 rounded-xl transition-colors"
+                  title="Forward to Worker"
+                >
+                  <ClipboardList size={18} />
+                </button>
                 <button 
                   onClick={() => onDelete(order._id)} 
                   disabled={currentUserRole !== 'OWNER'}
@@ -210,6 +229,13 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
                    <div className="flex items-center justify-end gap-3">
                       <CustomSelect value={order.status} options={ORDER_STATUSES} onChange={(val) => onUpdateStatus(order._id, val)} className="w-48" />
                       <button onClick={() => setSelectedOrderDetails(order)} className="p-2.5 text-[#2d4a22] hover:text-white hover:bg-[#2d4a22] rounded-xl transition-all" title="View Details"><Eye size={18}/></button>
+                      <button 
+                        onClick={() => setSelectedOrderForTask(order)}
+                        className="p-2.5 text-amber-600 hover:text-white hover:bg-amber-500 rounded-xl transition-all"
+                        title="Forward to Worker"
+                      >
+                        <ClipboardList size={18} />
+                      </button>
                       <button 
                         onClick={() => onDelete(order._id)} 
                         disabled={currentUserRole !== 'OWNER'}
@@ -392,6 +418,123 @@ export default function OrdersTab({ orders, isLoading = false, onUpdateStatus, o
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+      {/* Forward Task Modal */}
+      {selectedOrderForTask && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-[#1b3115]/40 backdrop-blur-sm" onClick={() => setSelectedOrderForTask(null)} />
+          <div className="bg-white rounded-[40px] w-full max-w-lg p-8 shadow-2xl relative animate-in zoom-in-95 duration-200">
+            <h2 className="text-2xl font-black text-[#1b3115] mb-2 tracking-tight">Forward to Worker</h2>
+            <p className="text-sm font-bold text-[#8c6b4f] mb-6">Assign task for Order #{selectedOrderForTask._id.slice(-6)}</p>
+            
+            <form onSubmit={async (e) => {
+              e.preventDefault();
+              const formData = new FormData(e.currentTarget);
+              const data = {
+                title: formData.get('title'),
+                description: formData.get('description'),
+                assignedTo: taskFormData.workerId,
+                priority: taskFormData.priority,
+                orderId: selectedOrderForTask._id,
+                customerDetails: {
+                  name: selectedOrderForTask.shippingDetails?.name || selectedOrderForTask.customerName || 'N/A',
+                  contact: selectedOrderForTask.shippingDetails?.contact || 'N/A',
+                  address: selectedOrderForTask.shippingDetails?.address || 'N/A',
+                },
+                orderDetails: {
+                  items: selectedOrderForTask.items.map((item: any) => ({
+                    name: item.product?.name || item.name || 'Unknown Product',
+                    quantity: item.quantity,
+                    price: item.price,
+                  })),
+                  totalAmount: selectedOrderForTask.totalAmount,
+                  amountPaid: selectedOrderForTask.amountPaid || 0,
+                  amountPending: selectedOrderForTask.totalAmount - (selectedOrderForTask.amountPaid || 0),
+                  paymentStatus: selectedOrderForTask.paymentStatus || 'UNPAID',
+                }
+              };
+              
+              console.log('Forwarding order to worker - data:', data);
+              
+              try {
+                const res = await fetch('/api/tasks', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(data),
+                });
+                
+                if (res.ok) {
+                  setSelectedOrderForTask(null);
+                  if (onRefresh) onRefresh();
+                }
+              } catch (err) {
+                console.error('Failed to forward task:', err);
+              }
+            }} className="space-y-4">
+              <div>
+                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 block">Task Title</label>
+                <input
+                  name="title"
+                  required
+                  defaultValue={`Deliver to ${selectedOrderForTask.shippingDetails?.name || selectedOrderForTask.customerName || 'Customer'}`}
+                  className="w-full px-5 py-3 rounded-2xl bg-gray-50 border border-gray-100 focus:bg-white focus:border-[#2d4a22] outline-none font-bold"
+                />
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 block">Assign To</label>
+                  <CustomSelect
+                    value={taskFormData.workerId}
+                    onChange={(val) => setTaskFormData(prev => ({ ...prev, workerId: val }))}
+                    options={[
+                      { label: 'Select Worker', value: '' },
+                      ...workers.map((w: any) => ({ label: w.name, value: w._id }))
+                    ]}
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 block">Priority</label>
+                  <CustomSelect
+                    value={taskFormData.priority}
+                    onChange={(val) => setTaskFormData(prev => ({ ...prev, priority: val }))}
+                    options={[
+                      { label: 'Low', value: 'LOW' },
+                      { label: 'Medium', value: 'MEDIUM' },
+                      { label: 'High', value: 'HIGH' }
+                    ]}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 block">Special Instructions</label>
+                <textarea
+                  name="description"
+                  rows={3}
+                  placeholder="e.g. Bring payment, check quality..."
+                  className="w-full px-5 py-3 rounded-2xl bg-gray-50 border border-gray-100 focus:bg-white outline-none font-bold resize-none"
+                />
+              </div>
+
+              <div className="pt-4 flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrderForTask(null)}
+                  className="flex-1 px-6 py-3 rounded-2xl font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 px-6 py-3 rounded-2xl font-bold bg-amber-500 text-white shadow-lg shadow-amber-500/20 hover:scale-[1.02] transition-all active:scale-95"
+                >
+                  Forward Task
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

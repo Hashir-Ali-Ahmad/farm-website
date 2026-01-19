@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Menu, LogOut, Bell, X, Check, Package, MessageSquare, DollarSign, Users, AlertTriangle, Sparkles, Trash2 } from 'lucide-react';
+import { Menu, LogOut, Bell, X, Check, Package, MessageSquare, DollarSign, Users, AlertTriangle, Sparkles, Trash2, Clock } from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
 import { io, Socket } from 'socket.io-client';
 import clsx from 'clsx';
@@ -19,6 +19,8 @@ interface Notification {
   link?: string;
   read: boolean;
   createdAt: string;
+  forUser?: string;
+  forRole?: string;
 }
 
 const tabTitles: Record<string, { title: string; subtitle: string }> = {
@@ -28,6 +30,7 @@ const tabTitles: Record<string, { title: string; subtitle: string }> = {
   finance: { title: 'Finance', subtitle: 'Revenue & transactions' },
   messages: { title: 'Messages', subtitle: 'Customer inquiries' },
   users: { title: 'Users', subtitle: 'User management' },
+  tasks: { title: 'Tasks', subtitle: 'Assign & track worker activities' },
 };
 
 const notificationIcons: Record<string, any> = {
@@ -36,6 +39,8 @@ const notificationIcons: Record<string, any> = {
   PAYMENT_RECEIVED: DollarSign,
   NEW_USER: Users,
   LOW_STOCK: AlertTriangle,
+  TASK_ASSIGNED: Clock,
+  TASK_UPDATED: Sparkles,
   SYSTEM: Sparkles,
 };
 
@@ -45,6 +50,8 @@ const notificationColors: Record<string, string> = {
   PAYMENT_RECEIVED: 'bg-green-500',
   NEW_USER: 'bg-cyan-500',
   LOW_STOCK: 'bg-orange-500',
+  TASK_ASSIGNED: 'bg-amber-500',
+  TASK_UPDATED: 'bg-emerald-500',
   SYSTEM: 'bg-gray-500',
 };
 
@@ -113,9 +120,16 @@ export default function Header({ activeTab, onMenuClick }: HeaderProps) {
     socket = io();
     
     socket.on('new-notification', (notification: Notification) => {
-      setNotifications(prev => [notification, ...prev.slice(0, 9)]);
-      setUnreadCount(prev => prev + 1);
-      playNotificationSound();
+      // Filter notification based on target user/role
+      const isTargetedToMe = notification.forUser === (user as any)?.id;
+      const isTargetedToMyRole = notification.forRole === (user as any)?.role;
+      const isGlobal = !notification.forUser && !notification.forRole;
+
+      if (isTargetedToMe || isTargetedToMyRole || isGlobal) {
+        setNotifications(prev => [notification, ...prev.slice(0, 9)]);
+        setUnreadCount(prev => prev + 1);
+        playNotificationSound();
+      }
     });
 
     return () => {

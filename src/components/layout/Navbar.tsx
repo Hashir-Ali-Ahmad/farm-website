@@ -8,6 +8,7 @@ import { useCart } from '@/context/CartContext';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
 import { useScrollDirection } from '@/hooks/useScrollAnimation';
+import NotificationBell from './NotificationBell';
 
 export default function Navbar() {
   const { data: session } = useSession();
@@ -133,10 +134,15 @@ export default function Navbar() {
                 )}
               </Link>
 
+              {/* Notifications */}
+              {session && (
+                <NotificationBell isScrolled={isScrolled} />
+              )}
+
               {session ? (
                 <div className="flex items-center gap-3">
                   <Link 
-                    href="/orders" 
+                    href="/profile" 
                     className={clsx(
                       "flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold transition-all duration-300",
                       isScrolled ? "hover:bg-green-900/5" : "hover:bg-white/10"
@@ -144,7 +150,7 @@ export default function Navbar() {
                     style={{ color: isScrolled ? '#52525b' : 'rgba(255,255,255,0.9)' }}
                   >
                     <UserIcon size={16} />
-                    <span>Orders</span>
+                    <span>Profile</span>
                   </Link>
                   <button
                     onClick={() => signOut()}
@@ -188,6 +194,11 @@ export default function Navbar() {
                   </span>
                 )}
               </Link>
+              
+              {/* Notifications */}
+              {session && (
+                <NotificationBell isScrolled={isScrolled} />
+              )}
               <button
                 onClick={() => setIsOpen(!isOpen)}
                 className={clsx(
@@ -275,12 +286,12 @@ export default function Navbar() {
                   </div>
                 </div>
                 <Link
-                  href="/orders"
+                  href="/profile"
                   onClick={() => setIsOpen(false)}
                   className="flex items-center justify-center gap-2 w-full px-5 py-4 bg-white/10 text-white rounded-2xl font-semibold hover:bg-white/20 transition-colors"
                 >
                   <UserIcon size={18} />
-                  My Orders
+                  My Profile
                 </Link>
                 <button
                   onClick={() => signOut()}

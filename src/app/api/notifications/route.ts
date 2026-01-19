@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import Notification from "@/models/Notification";
-import { isAdmin } from "@/lib/api-auth";
+import { getCurrentUser, isAdmin } from "@/lib/api-auth";
 
-// GET - Fetch all notifications
+// GET - Fetch notifications for the current user
 export async function GET(req: NextRequest) {
-  if (!(await isAdmin())) {
+  const user = await getCurrentUser();
+  if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -15,13 +16,46 @@ export async function GET(req: NextRequest) {
   const unreadOnly = searchParams.get("unread") === "true";
   const limit = parseInt(searchParams.get("limit") || "20");
 
-  const filter = unreadOnly ? { read: false } : {};
+  // Build filter based on user role
+  // Admin/Owner see: global notifications + admin role notifications + their own
+  // Worker sees: their own notifications + worker role notifications
+  // Other users: only their own notifications
+
+  let roleFilter: any = {};
+
+  if (user.role === "ADMIN" || user.role === "OWNER") {
+    // Admins see global (no forUser, no forRole), admin notifications, and their own
+    roleFilter = {
+      $or: [
+        { forUser: { $exists: false }, forRole: { $exists: false } }, // Global
+        { forRole: { $in: ["ADMIN", "OWNER"] } }, // Role-based
+        { forUser: user.id }, // Personal
+      ],
+    };
+  } else if (user.role === "WORKER") {
+    // Workers see their own and worker role notifications
+    roleFilter = {
+      $or: [
+        { forRole: "WORKER" }, // All worker notifications
+        { forUser: user.id }, // Personal
+      ],
+    };
+  } else {
+    // Regular users only see their own notifications
+    roleFilter = { forUser: user.id };
+  }
+
+  const filter = unreadOnly ? { ...roleFilter, read: false } : roleFilter;
+
   const notifications = await Notification.find(filter)
     .sort({ createdAt: -1 })
     .limit(limit)
     .lean();
 
-  const unreadCount = await Notification.countDocuments({ read: false });
+  const unreadCount = await Notification.countDocuments({
+    ...roleFilter,
+    read: false,
+  });
 
   return NextResponse.json({ notifications, unreadCount });
 }
@@ -48,7 +82,8 @@ export async function POST(req: NextRequest) {
 
 // PATCH - Mark notifications as read
 export async function PATCH(req: NextRequest) {
-  if (!(await isAdmin())) {
+  const user = await getCurrentUser();
+  if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -56,7 +91,26 @@ export async function PATCH(req: NextRequest) {
   const { ids, markAll } = await req.json();
 
   if (markAll) {
-    await Notification.updateMany({}, { read: true });
+    // Only mark notifications the user can see as read
+    if (user.role === "ADMIN" || user.role === "OWNER") {
+      await Notification.updateMany(
+        {
+          $or: [
+            { forUser: { $exists: false }, forRole: { $exists: false } },
+            { forRole: { $in: ["ADMIN", "OWNER"] } },
+            { forUser: user.id },
+          ],
+        },
+        { read: true }
+      );
+    } else if (user.role === "WORKER") {
+      await Notification.updateMany(
+        { $or: [{ forRole: "WORKER" }, { forUser: user.id }] },
+        { read: true }
+      );
+    } else {
+      await Notification.updateMany({ forUser: user.id }, { read: true });
+    }
   } else if (ids && ids.length > 0) {
     await Notification.updateMany({ _id: { $in: ids } }, { read: true });
   }
@@ -64,9 +118,10 @@ export async function PATCH(req: NextRequest) {
   return NextResponse.json({ success: true });
 }
 
-// DELETE - Delete old notifications
+// DELETE - Delete notifications
 export async function DELETE(req: NextRequest) {
-  if (!(await isAdmin())) {
+  const user = await getCurrentUser();
+  if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -76,7 +131,7 @@ export async function DELETE(req: NextRequest) {
 
   if (id) {
     await Notification.findByIdAndDelete(id);
-  } else {
+  } else if (user.role === "ADMIN" || user.role === "OWNER") {
     // Delete read notifications older than 7 days
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
     await Notification.deleteMany({

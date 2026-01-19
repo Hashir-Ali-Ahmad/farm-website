@@ -1,6 +1,6 @@
 'use client';
 
-import { LayoutDashboard, ShoppingCart, Package, MessageSquare, Users, X, DollarSign, ExternalLink, Leaf } from 'lucide-react';
+import { LayoutDashboard, ShoppingCart, Package, MessageSquare, Users, X, DollarSign, ExternalLink, Leaf, ClipboardList } from 'lucide-react';
 import clsx from 'clsx';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
@@ -21,6 +21,7 @@ export default function Sidebar({ isOpen, onClose, activeTab, onTabChange }: Sid
     { id: 'products', label: 'Products', icon: Package },
     { id: 'inventory', label: 'Inventory', icon: LayoutDashboard },
     { id: 'finance', label: 'Finance', icon: DollarSign },
+    { id: 'tasks', label: 'Tasks', icon: ClipboardList },
     { id: 'messages', label: 'Messages', icon: MessageSquare },
     { id: 'users', label: 'Users', icon: Users },
   ];
@@ -54,7 +55,7 @@ export default function Sidebar({ isOpen, onClose, activeTab, onTabChange }: Sid
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-4 space-y-1.5 overflow-y-auto py-4">
+        <nav className="flex-1 px-3 space-y-1 py-2">
           {navItems.map((item, index) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -63,7 +64,7 @@ export default function Sidebar({ isOpen, onClose, activeTab, onTabChange }: Sid
                 key={item.id}
                 onClick={() => { onTabChange(item.id); onClose(); }}
                 className={clsx(
-                  "w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl text-sm font-bold transition-all duration-300 group relative overflow-hidden",
+                  "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 group relative overflow-hidden",
                   isActive 
                     ? "bg-white text-[#1b3115] shadow-lg shadow-black/20" 
                     : "text-white/70 hover:text-white hover:bg-white/10"
@@ -72,18 +73,17 @@ export default function Sidebar({ isOpen, onClose, activeTab, onTabChange }: Sid
                   animationDelay: `${index * 50}ms`
                 }}
               >
-                {/* Active indicator bar */}
                 {isActive && (
-                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-[#4f7742] rounded-r-full" />
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-[#4f7742] rounded-r-full" />
                 )}
                 
                 <div className={clsx(
-                  "p-2 rounded-xl transition-all duration-300",
+                  "p-1.5 rounded-lg transition-all duration-300",
                   isActive 
                     ? "bg-[#2d4a22]/10" 
                     : "bg-white/5 group-hover:bg-white/10"
                 )}>
-                  <Icon size={18} className={clsx(
+                  <Icon size={16} className={clsx(
                     "transition-transform duration-300",
                     isActive ? "scale-110" : "group-hover:scale-110"
                   )} />

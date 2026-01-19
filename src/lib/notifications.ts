@@ -6,7 +6,8 @@ type NotificationType =
   | "NEW_MESSAGE"
   | "LOW_STOCK"
   | "PAYMENT_RECEIVED"
-  | "NEW_USER"
+  | "TASK_ASSIGNED"
+  | "TASK_UPDATED"
   | "SYSTEM";
 
 interface CreateNotificationParams {
@@ -14,6 +15,8 @@ interface CreateNotificationParams {
   title: string;
   message: string;
   link?: string;
+  forUser?: string; // Target specific user ID
+  forRole?: "OWNER" | "ADMIN" | "WORKER"; // Target users with specific role
 }
 
 export async function createNotification({
@@ -21,6 +24,8 @@ export async function createNotification({
   title,
   message,
   link,
+  forUser,
+  forRole,
 }: CreateNotificationParams) {
   try {
     await dbConnect();
@@ -31,12 +36,19 @@ export async function createNotification({
       message,
       link,
       read: false,
+      forUser,
+      forRole,
     });
 
     // Emit to connected clients via Socket.IO
     const io = (global as any).io;
     if (io) {
-      io.emit("new-notification", notification);
+      // Include targeting info in the emit so clients can filter
+      io.emit("new-notification", {
+        ...notification.toObject(),
+        forUser,
+        forRole,
+      });
     }
 
     return notification;

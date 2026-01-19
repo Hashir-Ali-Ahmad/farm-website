@@ -20,22 +20,18 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async signIn({ user }) {
       // Restrict to Gmail users only
-      if (!user.email?.endsWith('@gmail.com')) {
+      if (!user.email?.endsWith("@gmail.com")) {
         throw new Error("Only @gmail.com email addresses are allowed.");
       }
 
       await dbConnect();
-      // @ts-ignore
-      if (user.status === 'BANNED') {
-        throw new Error("Your account is banned kindly contact Adminstration");
-      }
-      
-      // If user exists but status check needs a fresh DB pull (e.g. strict schema issues in adapter)
-      // we can do a double check here if needed, but usually the adapter user object is sufficient.
-      // However, for extra safety given the previous schema caching issues:
-      const dbUser = await User.findById(user.id);
-      if (dbUser && dbUser.status === 'BANNED') {
-        return false; // Blocks sign in
+
+      // Check if user is banned - use email lookup since user.id may not be a valid ObjectId yet
+      const dbUser = await User.findOne({ email: user.email });
+      if (dbUser && dbUser.status === "BANNED") {
+        throw new Error(
+          "Your account is banned. Please contact Administration."
+        );
       }
 
       return true;
@@ -57,10 +53,10 @@ export const authOptions: NextAuthOptions = {
       // Set default role to RETAIL if not present
       const client = await clientPromise;
       const usersCollection = client.db().collection("users");
-      
+
       // @ts-ignore
       const updates: any = {};
-      
+
       // @ts-ignore
       if (!user.role) {
         updates.role = "RETAIL";
@@ -76,10 +72,20 @@ export const authOptions: NextAuthOptions = {
           { $set: updates }
         );
       }
+
+      // Emit new user event for real-time admin updates
+      const io = (global as any).io;
+      if (io) {
+        io.emit("user-update", {
+          ...user,
+          role: updates.role || "RETAIL",
+          status: updates.status || "ACTIVE",
+        });
+      }
     },
   },
   pages: {
-    error: '/', // Redirect to home page on error
+    error: "/", // Redirect to home page on error
   },
   secret: process.env.NEXTAUTH_SECRET,
 };

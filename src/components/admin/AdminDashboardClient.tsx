@@ -13,6 +13,7 @@ import ProductsTab from './ProductsTab';
 import MessagesTab from './MessagesTab';
 import UsersTab from './UsersTab';
 import FinanceTab from './FinanceTab';
+import TasksTab from './TasksTab';
 
 let socket: Socket;
 
@@ -68,10 +69,13 @@ export default function AdminDashboardClient() {
 
     // Inventory
     socket.on('inventory-update', (updatedInventory) => {
+      if (!updatedInventory?.product) return;
       const pId = typeof updatedInventory.product === 'string' 
         ? updatedInventory.product 
         : updatedInventory.product._id;
-      setInventory(prev => ({ ...prev, [pId]: updatedInventory.quantity }));
+      if (pId) {
+        setInventory(prev => ({ ...prev, [pId]: updatedInventory.quantity }));
+      }
     });
 
     // Products
@@ -286,6 +290,9 @@ export default function AdminDashboardClient() {
             )}
             {activeTab === 'messages' && (
               <MessagesTab messages={messages} />
+            )}
+            {activeTab === 'tasks' && (
+              <TasksTab />
             )}
             {activeTab === 'users' && (
               <UsersTab users={users} isLoading={isLoading} onRefresh={fetchData} />

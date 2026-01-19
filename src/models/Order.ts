@@ -61,7 +61,7 @@ const OrderSchema = new Schema(
 );
 
 // Add initial status to history when order is created
-OrderSchema.pre("save", function (next) {
+OrderSchema.pre("save", async function () {
   if (this.isNew && this.statusHistory.length === 0) {
     this.statusHistory.push({
       status: this.status,
@@ -69,7 +69,6 @@ OrderSchema.pre("save", function (next) {
       note: "Order placed",
     });
   }
-  next();
 });
 
 const Order = models.Order || model("Order", OrderSchema);

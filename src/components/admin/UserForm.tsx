@@ -46,6 +46,7 @@ export default function UserForm({ onClose, onSuccess, currentUserRole }: UserFo
   const roles = [
     { label: 'Retail Customer', value: 'RETAIL' },
     { label: 'Wholesale Partner', value: 'WHOLESALE' },
+    { label: 'Worker', value: 'WORKER' },
     ...(currentUserRole === 'OWNER' ? [{ label: 'Administrator', value: 'ADMIN' }] : []),
     ...(currentUserRole === 'OWNER' ? [{ label: 'Owner', value: 'OWNER' }] : []),
   ];

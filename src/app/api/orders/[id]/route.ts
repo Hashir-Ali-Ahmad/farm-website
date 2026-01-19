@@ -20,6 +20,7 @@ export async function GET(
     await dbConnect();
 
     const order = await Order.findById(id)
+      .populate("user", "name email")
       .populate("items.product", "name image")
       .lean();
 

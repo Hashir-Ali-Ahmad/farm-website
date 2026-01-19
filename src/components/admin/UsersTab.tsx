@@ -10,7 +10,7 @@ interface AdminUser {
   _id: string;
   name: string;
   email: string;
-  role: 'OWNER' | 'ADMIN' | 'WHOLESALE' | 'RETAIL';
+  role: 'OWNER' | 'ADMIN' | 'WORKER' | 'WHOLESALE' | 'RETAIL';
   status: 'ACTIVE' | 'BANNED';
   image?: string;
   createdAt: string;
@@ -85,6 +85,7 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
     switch(role) {
       case 'OWNER': return 'bg-gradient-to-r from-amber-100 to-yellow-100 text-amber-700 border-amber-200';
       case 'ADMIN': return 'bg-gradient-to-r from-purple-100 to-indigo-100 text-purple-700 border-purple-200';
+      case 'WORKER': return 'bg-gradient-to-r from-blue-100 to-cyan-100 text-blue-700 border-blue-200';
       case 'WHOLESALE': return 'bg-gradient-to-r from-[#2d4a22]/10 to-[#4f7742]/10 text-[#2d4a22] border-[#2d4a22]/20';
       default: return 'bg-gradient-to-r from-[#8c6b4f]/10 to-[#a68466]/10 text-[#8c6b4f] border-[#8c6b4f]/20';
     }
@@ -125,6 +126,7 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
             { label: 'All Roles', value: 'ALL' },
             { label: 'Owner', value: 'OWNER' },
             { label: 'Admin', value: 'ADMIN' },
+            { label: 'Worker', value: 'WORKER' },
             { label: 'Wholesale', value: 'WHOLESALE' },
             { label: 'Retail', value: 'RETAIL' }
           ]} 
@@ -266,6 +268,7 @@ export default function UsersTab({ users, isLoading = false, onRefresh }: UsersT
                     options={[
                       ...(currentUserRole === 'OWNER' ? [{ label: 'Owner', value: 'OWNER' }] : []),
                       ...(currentUserRole === 'OWNER' ? [{ label: 'Admin', value: 'ADMIN' }] : []),
+                      { label: 'Worker', value: 'WORKER' },
                       { label: 'Wholesale', value: 'WHOLESALE' },
                       { label: 'Retail', value: 'RETAIL' }
                     ]} 
