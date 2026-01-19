@@ -76,6 +76,19 @@ body {
   overflow-x: hidden;
 }
 
+/* Global Pointer Cursor for Clickable Elements */
+@layer base {
+  button,
+  a,
+  [role="button"],
+  input[type="submit"],
+  input[type="button"],
+  input[type="reset"],
+  select {
+    @apply cursor-pointer;
+  }
+}
+
 /* Selection styling */
 ::selection {
   background-color: var(--color-primary);
