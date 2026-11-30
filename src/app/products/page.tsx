@@ -1,6 +1,8 @@
 import ProductList from '@/components/products/ProductList';
 import { Leaf, Sparkles, Shield, Truck } from 'lucide-react';
 
+export const dynamic = 'force-dynamic';
+
 async function getProducts() {
   const { default: dbConnect } = await import('@/lib/db');
   const { default: Product } = await import('@/models/Product');
