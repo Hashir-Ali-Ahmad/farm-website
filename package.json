@@ -25,6 +25,9 @@
     "socket.io-client": "^4.8.3",
     "zod": "^4.3.5"
   },
+  "overrides": {
+    "mongodb": "$mongodb"
+  },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
